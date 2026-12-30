@@ -45,9 +45,41 @@ export const DEFAULT_FOUNDER_SOCIALS = Object.freeze({
   whatsapp: 'https://wa.me/916202340366',
 });
 
+export const ANNOUNCEMENT_TYPES = Object.freeze([
+  'info',
+  'success',
+  'warning',
+  'maintenance',
+  'celebration',
+]);
+
+export const ANNOUNCEMENT_TYPE_LABELS = Object.freeze({
+  info: 'Information',
+  success: 'Success',
+  warning: 'Warning',
+  maintenance: 'Maintenance',
+  celebration: 'Celebration',
+});
+
+export const ANNOUNCEMENT_MESSAGE_MAX = 280;
+export const ANNOUNCEMENT_CTA_MAX = 40;
+
+export const DEFAULT_ANNOUNCEMENT = Object.freeze({
+  enabled: false,
+  message: '',
+  type: 'info',
+  ctaText: '',
+  ctaUrl: '',
+  dismissible: true,
+  startsAt: '',
+  expiresAt: '',
+  updatedAt: '',
+});
+
 export const DEFAULT_SITE_SETTINGS = Object.freeze({
   maintenanceMode: false,
   announcementBanner: '',
+  announcement: { ...DEFAULT_ANNOUNCEMENT },
   appVersion: BRAND_INFO.initialVersion,
   footerDescription: BRAND_INFO.defaultFooterDescription,
   supportEmail: BRAND_INFO.defaultSupportEmail,
@@ -58,6 +90,97 @@ export const DEFAULT_SITE_SETTINGS = Object.freeze({
     showFounderSocials: true,
   },
 });
+
+function sanitizeIsoDateString(rawValue) {
+  const val = String(rawValue || '').trim();
+  if (!val) return '';
+  const ts = Date.parse(val);
+  if (Number.isNaN(ts)) return '';
+  return new Date(ts).toISOString();
+}
+
+export function sanitizeAnnouncementUrl(rawValue) {
+  const val = String(rawValue || '').trim();
+  if (!val) return '';
+  if (/[\u0000-\u001F\u007F]/.test(val)) return '';
+  if (val.startsWith('/')) {
+    if (val.startsWith('//') || /\s/.test(val)) return '';
+    try {
+      const parsed = new URL(val, 'https://alp-tools.invalid');
+      return parsed.origin === 'https://alp-tools.invalid' ? `${parsed.pathname}${parsed.search}${parsed.hash}` : '';
+    } catch {
+      return '';
+    }
+  }
+  try {
+    const parsed = new URL(val);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed.toString();
+    }
+    return '';
+  } catch {
+    return '';
+  }
+}
+
+export function normalizeAnnouncement(rawAnnouncement, legacyBanner = '') {
+  const legacyText = String(legacyBanner || '').trim().slice(0, ANNOUNCEMENT_MESSAGE_MAX);
+  if (rawAnnouncement && typeof rawAnnouncement === 'object') {
+    const message = String(rawAnnouncement.message ?? legacyText ?? '')
+      .trim()
+      .slice(0, ANNOUNCEMENT_MESSAGE_MAX);
+    const ctaUrl = sanitizeAnnouncementUrl(rawAnnouncement.ctaUrl ?? '');
+    const ctaText = ctaUrl
+      ? String(rawAnnouncement.ctaText ?? '').trim().slice(0, ANNOUNCEMENT_CTA_MAX)
+      : '';
+    return {
+      enabled: typeof rawAnnouncement.enabled === 'boolean' ? rawAnnouncement.enabled : Boolean(message),
+      message,
+      type: ANNOUNCEMENT_TYPES.includes(rawAnnouncement.type) ? rawAnnouncement.type : 'info',
+      ctaText,
+      ctaUrl,
+      dismissible: rawAnnouncement.dismissible !== false,
+      startsAt: sanitizeIsoDateString(rawAnnouncement.startsAt),
+      expiresAt: sanitizeIsoDateString(rawAnnouncement.expiresAt),
+      updatedAt: sanitizeIsoDateString(rawAnnouncement.updatedAt),
+    };
+  }
+  return {
+    ...DEFAULT_ANNOUNCEMENT,
+    enabled: Boolean(legacyText),
+    message: legacyText,
+  };
+}
+
+export function isAnnouncementActive(announcement, now = new Date()) {
+  if (!announcement || !announcement.enabled) return false;
+  if (!String(announcement.message || '').trim()) return false;
+
+  const nowMs = now instanceof Date ? now.getTime() : new Date(now).getTime();
+  if (Number.isNaN(nowMs)) return false;
+
+  if (announcement.startsAt) {
+    const startMs = Date.parse(announcement.startsAt);
+    if (!Number.isNaN(startMs) && nowMs < startMs) return false;
+  }
+
+  if (announcement.expiresAt) {
+    const endMs = Date.parse(announcement.expiresAt);
+    if (!Number.isNaN(endMs) && nowMs > endMs) return false;
+  }
+
+  return true;
+}
+
+export function getAnnouncementDismissKey(announcement) {
+  if (!announcement) return '';
+  const updated = announcement.updatedAt || 'v1';
+  const type = announcement.type || 'info';
+  const msg = String(announcement.message || '').trim();
+  const ctaText = String(announcement.ctaText || '').trim();
+  const ctaUrl = String(announcement.ctaUrl || '').trim();
+  return `alp-announcement-dismissed:${updated}:${type}:${msg}:${ctaText}:${ctaUrl}`;
+}
 
 export function normalizeSocialHref(key, rawValue) {
   const val = String(rawValue || '').trim();

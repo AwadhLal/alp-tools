@@ -2,6 +2,12 @@ import { URL } from 'node:url';
 import { Router } from 'express';
 import { z } from 'zod';
 import {
+  ANNOUNCEMENT_CTA_MAX,
+  ANNOUNCEMENT_MESSAGE_MAX,
+  ANNOUNCEMENT_TYPES,
+  sanitizeAnnouncementUrl,
+} from '@alp-tools/shared';
+import {
   getOverview,
   getAnalytics,
   listUsers,
@@ -118,9 +124,72 @@ const socialProfilesSchema = z
   })
   .partial();
 
-const settingsSchema = z.object({
+const optionalDateField = z
+  .string()
+  .trim()
+  .max(64)
+  .refine((val) => !val || !Number.isNaN(Date.parse(val)), {
+    message: 'Enter a valid date and time or leave empty',
+  });
+
+const safeAnnouncementCtaUrl = z
+  .string()
+  .trim()
+  .max(300)
+  .refine((val) => !val || Boolean(sanitizeAnnouncementUrl(val)), {
+    message: 'Enter a valid http(s) URL or internal /path, or leave empty',
+  });
+
+const announcementSchema = z
+  .object({
+    enabled: z.boolean().default(false),
+    message: z.string().trim().max(ANNOUNCEMENT_MESSAGE_MAX).default(''),
+    type: z.enum(ANNOUNCEMENT_TYPES).default('info'),
+    ctaText: z.string().trim().max(ANNOUNCEMENT_CTA_MAX).optional().default(''),
+    ctaUrl: safeAnnouncementCtaUrl.optional().default(''),
+    dismissible: z.boolean().optional().default(true),
+    startsAt: optionalDateField.optional().default(''),
+    expiresAt: optionalDateField.optional().default(''),
+  })
+  .superRefine((val, ctx) => {
+    if (val.enabled && !val.message) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['message'],
+        message: 'Announcement message is required when announcement is enabled',
+      });
+    }
+    if (val.ctaText && !val.ctaUrl) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['ctaUrl'],
+        message: 'Action URL is required when action button text is provided',
+      });
+    }
+    if (val.ctaUrl && !val.ctaText) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['ctaText'],
+        message: 'Action button text is required when action URL is provided',
+      });
+    }
+    if (val.startsAt && val.expiresAt) {
+      const startMs = Date.parse(val.startsAt);
+      const endMs = Date.parse(val.expiresAt);
+      if (!Number.isNaN(startMs) && !Number.isNaN(endMs) && endMs < startMs) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['expiresAt'],
+          message: 'Expiry date must be later than start date',
+        });
+      }
+    }
+  });
+
+export const settingsSchema = z.object({
   maintenanceMode: z.boolean().optional(),
-  announcementBanner: z.string().trim().max(300).optional(),
+  announcementBanner: z.string().trim().max(ANNOUNCEMENT_MESSAGE_MAX).optional(),
+  announcement: announcementSchema.optional(),
   appVersion: z
     .string()
     .trim()

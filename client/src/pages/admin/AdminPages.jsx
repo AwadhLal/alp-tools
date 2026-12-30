@@ -2,11 +2,20 @@ import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import {
+  ANNOUNCEMENT_CTA_MAX,
+  ANNOUNCEMENT_MESSAGE_MAX,
+  ANNOUNCEMENT_TYPES,
+  ANNOUNCEMENT_TYPE_LABELS,
   BRAND_INFO,
+  DEFAULT_ANNOUNCEMENT,
   DEFAULT_SITE_SETTINGS,
   EMPTY_SOCIALS,
   SOCIAL_PLATFORMS,
+  isAnnouncementActive,
+  normalizeAnnouncement,
+  sanitizeAnnouncementUrl,
 } from '@alp-tools/shared';
+import { AnnouncementBanner } from '@/components/common/AnnouncementBanner';
 import { apiRequest } from '@/services/apiClient';
 import { useAuthStore } from '@/stores/authStore';
 import { Button } from '@/components/ui/button';
@@ -500,6 +509,39 @@ export function AdminFeedbackPage() {
   );
 }
 
+function toLocalDateTimeInput(isoValue) {
+  if (!isoValue) return '';
+  const dt = new Date(isoValue);
+  if (Number.isNaN(dt.getTime())) return '';
+  const offset = dt.getTimezoneOffset();
+  const local = new Date(dt.getTime() - offset * 60000);
+  return local.toISOString().slice(0, 16);
+}
+
+function fromLocalDateTimeInput(localValue) {
+  const trimmed = String(localValue || '').trim();
+  if (!trimmed) return '';
+  const dt = new Date(trimmed);
+  return Number.isNaN(dt.getTime()) ? '' : dt.toISOString();
+}
+
+function getAnnouncementStatusMeta(announcement) {
+  if (!announcement.enabled) {
+    return { label: 'Disabled', variant: 'secondary' };
+  }
+  if (!announcement.message.trim()) {
+    return { label: 'Missing Message', variant: 'destructive' };
+  }
+  const nowMs = Date.now();
+  if (announcement.startsAt && Date.parse(announcement.startsAt) > nowMs) {
+    return { label: 'Scheduled (Future Start)', variant: 'outline' };
+  }
+  if (announcement.expiresAt && Date.parse(announcement.expiresAt) < nowMs) {
+    return { label: 'Expired', variant: 'outline' };
+  }
+  return { label: 'Active on Site', variant: 'default' };
+}
+
 export function AdminSettingsPage() {
   const queryClient = useQueryClient();
   const { data } = useQuery({
@@ -507,7 +549,14 @@ export function AdminSettingsPage() {
     queryFn: () => apiRequest('/admin/settings'),
   });
   const [maintenanceMode, setMaintenanceMode] = useState(false);
-  const [banner, setBanner] = useState('');
+  const [announcementEnabled, setAnnouncementEnabled] = useState(false);
+  const [announcementMessage, setAnnouncementMessage] = useState('');
+  const [announcementType, setAnnouncementType] = useState('info');
+  const [announcementCtaText, setAnnouncementCtaText] = useState('');
+  const [announcementCtaUrl, setAnnouncementCtaUrl] = useState('');
+  const [announcementDismissible, setAnnouncementDismissible] = useState(true);
+  const [announcementStartsAt, setAnnouncementStartsAt] = useState('');
+  const [announcementExpiresAt, setAnnouncementExpiresAt] = useState('');
   const [appVersion, setAppVersion] = useState(DEFAULT_SITE_SETTINGS.appVersion);
   const [supportEmail, setSupportEmail] = useState(DEFAULT_SITE_SETTINGS.supportEmail);
   const [footerDescription, setFooterDescription] = useState(DEFAULT_SITE_SETTINGS.footerDescription);
@@ -522,7 +571,15 @@ export function AdminSettingsPage() {
   useEffect(() => {
     if (current) {
       setMaintenanceMode(Boolean(current.maintenanceMode));
-      setBanner(current.announcementBanner || '');
+      const ann = normalizeAnnouncement(current.announcement, current.announcementBanner);
+      setAnnouncementEnabled(Boolean(ann.enabled));
+      setAnnouncementMessage(ann.message || '');
+      setAnnouncementType(ann.type || 'info');
+      setAnnouncementCtaText(ann.ctaText || '');
+      setAnnouncementCtaUrl(ann.ctaUrl || '');
+      setAnnouncementDismissible(ann.dismissible !== false);
+      setAnnouncementStartsAt(toLocalDateTimeInput(ann.startsAt));
+      setAnnouncementExpiresAt(toLocalDateTimeInput(ann.expiresAt));
       setAppVersion(current.appVersion || DEFAULT_SITE_SETTINGS.appVersion);
       setSupportEmail(current.supportEmail ?? DEFAULT_SITE_SETTINGS.supportEmail);
       setFooterDescription(current.footerDescription ?? DEFAULT_SITE_SETTINGS.footerDescription);
@@ -533,15 +590,80 @@ export function AdminSettingsPage() {
     }
   }, [current]);
 
+  const draftAnnouncement = {
+    ...DEFAULT_ANNOUNCEMENT,
+    enabled: announcementEnabled,
+    message: announcementMessage.trim(),
+    type: announcementType,
+    ctaText: announcementCtaText.trim(),
+    ctaUrl: announcementCtaUrl.trim(),
+    dismissible: announcementDismissible,
+    startsAt: fromLocalDateTimeInput(announcementStartsAt),
+    expiresAt: fromLocalDateTimeInput(announcementExpiresAt),
+  };
+
+  const previewStatus = getAnnouncementStatusMeta(draftAnnouncement);
+
+  const handleClearAnnouncement = () => {
+    setAnnouncementEnabled(false);
+    setAnnouncementMessage('');
+    setAnnouncementType('info');
+    setAnnouncementCtaText('');
+    setAnnouncementCtaUrl('');
+    setAnnouncementDismissible(true);
+    setAnnouncementStartsAt('');
+    setAnnouncementExpiresAt('');
+  };
+
   const handleSave = async (e) => {
     e.preventDefault();
+
+    const trimmedMsg = announcementMessage.trim();
+    const trimmedCtaText = announcementCtaText.trim();
+    const trimmedCtaUrl = announcementCtaUrl.trim();
+    const startsIso = fromLocalDateTimeInput(announcementStartsAt);
+    const expiresIso = fromLocalDateTimeInput(announcementExpiresAt);
+
+    if (announcementEnabled && !trimmedMsg) {
+      toast.error('Please enter an announcement message or disable the banner.');
+      return;
+    }
+    if (trimmedCtaText && !trimmedCtaUrl) {
+      toast.error('Please enter an Action URL for your action button.');
+      return;
+    }
+    if (trimmedCtaUrl && !trimmedCtaText) {
+      toast.error('Please enter Action Button Text when providing an Action URL.');
+      return;
+    }
+    if (trimmedCtaUrl && !sanitizeAnnouncementUrl(trimmedCtaUrl)) {
+      toast.error('Action URL must start with https://, http://, or /');
+      return;
+    }
+    if (startsIso && expiresIso && Date.parse(expiresIso) < Date.parse(startsIso)) {
+      toast.error('Expiry date & time must be later than the start date & time.');
+      return;
+    }
+
+    const announcementPayload = {
+      enabled: announcementEnabled,
+      message: trimmedMsg,
+      type: announcementType,
+      ctaText: trimmedCtaText,
+      ctaUrl: trimmedCtaUrl,
+      dismissible: announcementDismissible,
+      startsAt: startsIso,
+      expiresAt: expiresIso,
+    };
+
     setSaving(true);
     try {
       await apiRequest('/admin/settings', {
         method: 'PATCH',
         body: {
           maintenanceMode,
-          announcementBanner: banner,
+          announcementBanner: announcementEnabled ? trimmedMsg : '',
+          announcement: announcementPayload,
           appVersion,
           supportEmail,
           footerDescription,
@@ -576,14 +698,19 @@ export function AdminSettingsPage() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={maintenanceMode}
-              onChange={(e) => setMaintenanceMode(e.target.checked)}
-            />
-            Enable Maintenance Mode
-          </label>
+          <div className="rounded-lg border p-3 bg-muted/30 space-y-1">
+            <label className="flex items-center gap-2 text-sm font-medium">
+              <input
+                type="checkbox"
+                checked={maintenanceMode}
+                onChange={(e) => setMaintenanceMode(e.target.checked)}
+              />
+              Enable Maintenance Mode
+            </label>
+            <p className="text-xs text-muted-foreground pl-5">
+              Displays the maintenance screen to non-admin visitors across public and tool routes while preserving full access for signed-in ADMIN and SUPER_ADMIN accounts.
+            </p>
+          </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
               <label htmlFor="admin-app-version" className="text-xs font-medium">
@@ -611,17 +738,6 @@ export function AdminSettingsPage() {
             </div>
           </div>
           <div className="space-y-1.5">
-            <label htmlFor="admin-banner" className="text-xs font-medium">
-              Announcement Banner (Optional)
-            </label>
-            <Input
-              id="admin-banner"
-              placeholder="Optional announcement banner"
-              value={banner}
-              onChange={(e) => setBanner(e.target.value)}
-            />
-          </div>
-          <div className="space-y-1.5">
             <label htmlFor="admin-footer-desc" className="text-xs font-medium">
               Footer Description
             </label>
@@ -633,6 +749,157 @@ export function AdminSettingsPage() {
               onChange={(e) => setFooterDescription(e.target.value)}
               className="w-full rounded-md border border-input bg-background p-2.5 text-sm"
             />
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <CardTitle className="text-lg">Global Announcement Banner</CardTitle>
+              <CardDescription>
+                Displays above the global navigation bar across all public pages and tools without redeployment.
+              </CardDescription>
+            </div>
+            <div className="flex items-center gap-2">
+              <Badge variant={previewStatus.variant}>{previewStatus.label}</Badge>
+              <Button type="button" variant="outline" size="sm" onClick={handleClearAnnouncement}>
+                Clear
+              </Button>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <label className="flex items-center gap-2 text-sm font-medium">
+              <input
+                type="checkbox"
+                checked={announcementEnabled}
+                onChange={(e) => setAnnouncementEnabled(e.target.checked)}
+              />
+              Enable global announcement banner
+            </label>
+            <label className="flex items-center gap-2 text-xs text-muted-foreground">
+              <input
+                type="checkbox"
+                checked={announcementDismissible}
+                onChange={(e) => setAnnouncementDismissible(e.target.checked)}
+              />
+              Allow visitors to dismiss
+            </label>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <label htmlFor="admin-announcement-type" className="text-xs font-medium">
+                Announcement Type
+              </label>
+              <select
+                id="admin-announcement-type"
+                value={announcementType}
+                onChange={(e) => setAnnouncementType(e.target.value)}
+                className="w-full h-9 rounded-md border border-input bg-background px-3 text-sm"
+              >
+                {ANNOUNCEMENT_TYPES.map((typeKey) => (
+                  <option key={typeKey} value={typeKey}>
+                    {ANNOUNCEMENT_TYPE_LABELS[typeKey]}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between">
+              <label htmlFor="admin-banner" className="text-xs font-medium">
+                Announcement Message
+              </label>
+              <span className="text-[11px] text-muted-foreground">
+                {announcementMessage.length}/{ANNOUNCEMENT_MESSAGE_MAX}
+              </span>
+            </div>
+            <textarea
+              id="admin-banner"
+              rows={2}
+              maxLength={ANNOUNCEMENT_MESSAGE_MAX}
+              placeholder="e.g., New AI & PDF utilities are live! Explore all 56 tools."
+              value={announcementMessage}
+              onChange={(e) => setAnnouncementMessage(e.target.value)}
+              className="w-full rounded-md border border-input bg-background p-2.5 text-sm"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <label htmlFor="admin-announcement-cta-text" className="text-xs font-medium">
+                Action Button Text (Optional)
+              </label>
+              <Input
+                id="admin-announcement-cta-text"
+                maxLength={ANNOUNCEMENT_CTA_MAX}
+                placeholder="e.g., View Tools"
+                value={announcementCtaText}
+                onChange={(e) => setAnnouncementCtaText(e.target.value)}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label htmlFor="admin-announcement-cta-url" className="text-xs font-medium">
+                Action URL (Optional)
+              </label>
+              <Input
+                id="admin-announcement-cta-url"
+                maxLength={300}
+                placeholder="/tools or https://alp-tools.vercel.app/changelog"
+                value={announcementCtaUrl}
+                onChange={(e) => setAnnouncementCtaUrl(e.target.value)}
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <label htmlFor="admin-announcement-start" className="text-xs font-medium">
+                Start Date &amp; Time (Optional)
+              </label>
+              <Input
+                id="admin-announcement-start"
+                type="datetime-local"
+                value={announcementStartsAt}
+                onChange={(e) => setAnnouncementStartsAt(e.target.value)}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label htmlFor="admin-announcement-expiry" className="text-xs font-medium">
+                Expiry Date &amp; Time (Optional)
+              </label>
+              <Input
+                id="admin-announcement-expiry"
+                type="datetime-local"
+                value={announcementExpiresAt}
+                onChange={(e) => setAnnouncementExpiresAt(e.target.value)}
+              />
+            </div>
+          </div>
+
+          <div className="space-y-2 pt-2">
+            <div className="flex items-center justify-between text-xs text-muted-foreground">
+              <span className="font-medium text-foreground">Live Banner Preview</span>
+              <span>
+                {isAnnouncementActive(draftAnnouncement)
+                  ? 'Visible right now when saved'
+                  : 'Will stay hidden until active & enabled'}
+              </span>
+            </div>
+            <div className="rounded-lg border overflow-hidden bg-background">
+              {announcementMessage.trim() ? (
+                <AnnouncementBanner previewAnnouncement={draftAnnouncement} previewMode />
+              ) : (
+                <div className="py-3 px-4 text-xs text-muted-foreground text-center">
+                  Enter an announcement message above to preview the live banner appearance.
+                </div>
+              )}
+            </div>
           </div>
         </CardContent>
       </Card>

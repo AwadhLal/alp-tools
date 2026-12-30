@@ -57,7 +57,7 @@
 - **Isolated Document & Image Worker:** Dedicated Python FastAPI container handling PDF compression (`pypdf` + `Pillow`), AES-256 PDF protection & password unlock (`qpdf`/`pypdf`), and neural image background removal (`onnxruntime` + `u2netp.onnx`), capped at **5 MB** per upload for free-tier stability.
 - **Offline Browser OCR:** Locally hosted `tesseract.js` worker, WASM runtime, and compressed English/Hindi (`eng`, `hin`) traineddata served from `client/public/ocr/`.
 - **Authentication & Security:** Email/password registration, Google OAuth 2.0 PKCE, email verification, password reset, rotating HttpOnly refresh cookies with reuse detection, CSRF headers, per-user session revocation, and JSON data export/account deletion.
-- **Admin Console & Mandatory MFA:** Role-based access control (`USER`, `ADMIN`, `SUPER_ADMIN`), mandatory RFC 6238 TOTP MFA (`AES-256-GCM` secrets, replay guard, 8 hashed recovery codes), audit logs, blog CMS, dynamic footer/social/brand settings, and system health diagnostics.
+- **Admin Console & Mandatory MFA:** Role-based access control (`USER`, `ADMIN`, `SUPER_ADMIN`), mandatory RFC 6238 TOTP MFA (`AES-256-GCM` secrets, replay guard, 8 hashed recovery codes), audit logs, blog CMS, global Announcement Banner management, maintenance mode (preserving admin access), dynamic footer/social/brand settings, and system health diagnostics.
 - **Business Workspace:** Customers, decimal-safe (`decimal.js`) GST invoices and quotations with PDF export, expense tracking, immutable-reversal Udhaar credit/debit ledger, and CSV business reports.
 - **Gemini AI Tools:** Backend-proxied Gemini (`gemini-3.5-flash-lite`) tools with explicit pre-submission privacy consent, prompt-injection boundaries, per-IP rate limits, and plan-based daily quotas.
 - **Payments & Monetization Layer:** Configurable plans (`Free`, `Pro`, `Business`), Razorpay Test Mode order/signature/webhook verification (live commercial payments paused until policy/merchant approval), and plan-aware AdSense slots.
@@ -297,7 +297,7 @@ node server/scripts/createSuperAdmin.js
 npm run dev          # Run Express API (:5000) and Vite frontend (:5173)
 npm run setup:env    # Interactive secret & .env setup wizard
 npm run lint         # ESLint across server and client workspaces
-npm test             # Copies OCR assets (pretest) + runs server (46 tests) & client (60 tests)
+npm test             # Copies OCR assets (pretest) + runs server (50 tests) & client (66 tests)
 npm run build        # Copies OCR assets + generates sitemap.xml (78 URLs) + Vite bundle
 npm audit --omit=dev # Production dependency security audit
 ```
@@ -343,6 +343,7 @@ Founded & developed by **Awadh Lal** in India (`December 31, 2026`).
 - **LinkedIn:** https://linkedin.com/in/awadhlal
 - **YouTube:** https://youtube.com/@awadh_patel_alp
 - **Instagram:** https://instagram.com/awadhpatel76
+- **X (Facebook):** https://www.facebook.com/awadh.patel.singh.76
 - **X (Twitter):** https://x.com/AwadhLalPatel
 - **WhatsApp:** https://wa.me/916202340366
 - **Email:** awadhpatel177@gmail.com

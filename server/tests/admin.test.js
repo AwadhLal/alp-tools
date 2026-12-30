@@ -1,12 +1,16 @@
+import mongoose from 'mongoose';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import request from 'supertest';
 import { createApp } from '../src/app.js';
-import { requireRole } from '../src/middlewares/auth.js';
+import { requireAuth, requireRole } from '../src/middlewares/auth.js';
+import { settingsSchema } from '../src/routes/admin.routes.js';
+import { loadResolvedSiteSettings } from '../src/services/siteSettings.service.js';
 import { User } from '../src/models/User.js';
 import { AuditLog } from '../src/models/AuditLog.js';
 import { SiteSetting } from '../src/models/SiteSetting.js';
 import {
   updateAdminToolStatus,
+  updateSettings,
   updateUserRole,
   updateUserStatus,
 } from '../src/controllers/admin.controller.js';
@@ -154,5 +158,200 @@ describe('Public Content Endpoints', () => {
     const res = await request(app).get('/api/v1/blog');
     expect(res.status).toBe(200);
     expect(res.body.data.posts).toEqual([]);
+  });
+});
+
+describe('Announcement Banner & Site Settings', () => {
+  it('validates announcement URLs, schedules, message presence, and char limits', () => {
+    expect(
+      settingsSchema.safeParse({
+        announcement: {
+          enabled: true,
+          message: 'Scheduled release tonight',
+          type: 'celebration',
+          ctaText: 'See Changelog',
+          ctaUrl: '/changelog',
+          dismissible: true,
+          startsAt: '2026-12-30T10:00:00.000Z',
+          expiresAt: '2026-12-31T23:59:59.000Z',
+        },
+      }).success
+    ).toBe(true);
+
+    // Reject javascript: XSS scheme
+    expect(
+      settingsSchema.safeParse({
+        announcement: {
+          enabled: true,
+          message: 'Click here',
+          type: 'info',
+          ctaText: 'Open',
+          ctaUrl: 'javascript:alert(1)',
+        },
+      }).success
+    ).toBe(false);
+
+    // Reject data: scheme
+    expect(
+      settingsSchema.safeParse({
+        announcement: {
+          enabled: true,
+          message: 'Click here',
+          type: 'info',
+          ctaText: 'Open',
+          ctaUrl: 'data:text/html,<script>alert(1)</script>',
+        },
+      }).success
+    ).toBe(false);
+
+    // Reject enabled without message
+    expect(
+      settingsSchema.safeParse({
+        announcement: { enabled: true, message: '   ', type: 'info' },
+      }).success
+    ).toBe(false);
+
+    // Reject expiry earlier than start date
+    expect(
+      settingsSchema.safeParse({
+        announcement: {
+          enabled: true,
+          message: 'Window',
+          type: 'maintenance',
+          startsAt: '2026-12-31T12:00:00.000Z',
+          expiresAt: '2026-12-30T12:00:00.000Z',
+        },
+      }).success
+    ).toBe(false);
+  });
+
+  it('rejects unauthenticated requests to PATCH /api/v1/admin/settings before controller', async () => {
+    const authRes = { status: vi.fn().mockReturnThis(), json: vi.fn() };
+    const next = vi.fn();
+    await requireAuth({ headers: {} }, authRes, next);
+    expect(authRes.status).toHaveBeenCalledWith(401);
+    expect(next).not.toHaveBeenCalled();
+  });
+
+  it('loads legacy string announcementBanner and structured announcement seamlessly', async () => {
+    const prevReady = mongoose.connection._readyState;
+    mongoose.connection._readyState = 1;
+    try {
+      vi.spyOn(SiteSetting, 'find').mockResolvedValueOnce([
+        { key: 'announcementBanner', value: 'Legacy maintenance banner' },
+        { key: 'maintenanceMode', value: true },
+      ]);
+
+      const legacyResolved = await loadResolvedSiteSettings();
+      expect(legacyResolved.maintenanceMode).toBe(true);
+      expect(legacyResolved.announcementBanner).toBe('Legacy maintenance banner');
+      expect(legacyResolved.announcement).toMatchObject({
+        enabled: true,
+        message: 'Legacy maintenance banner',
+        type: 'info',
+      });
+
+      vi.spyOn(SiteSetting, 'find').mockResolvedValueOnce([
+        { key: 'announcementBanner', value: 'Outdated text' },
+        {
+          key: 'announcement',
+          value: {
+            enabled: true,
+            message: 'v1.1 Update Live',
+            type: 'success',
+            ctaText: 'Explore Tools',
+            ctaUrl: '/tools',
+            dismissible: false,
+          },
+        },
+      ]);
+
+      const structuredResolved = await loadResolvedSiteSettings();
+      expect(structuredResolved.announcementBanner).toBe('v1.1 Update Live');
+      expect(structuredResolved.announcement).toMatchObject({
+        enabled: true,
+        message: 'v1.1 Update Live',
+        type: 'success',
+        ctaText: 'Explore Tools',
+        ctaUrl: '/tools',
+        dismissible: false,
+      });
+    } finally {
+      mongoose.connection._readyState = prevReady;
+    }
+  });
+
+  it('persists structured announcement + synced announcementBanner and writes audit log', async () => {
+    const prevReady = mongoose.connection._readyState;
+    mongoose.connection._readyState = 1;
+    try {
+      const updateSpy = vi.spyOn(SiteSetting, 'findOneAndUpdate').mockResolvedValue({});
+      const findSpy = vi.spyOn(SiteSetting, 'find').mockResolvedValue([
+        {
+          key: 'announcement',
+          value: {
+            enabled: true,
+            message: 'All 56 tools verified',
+            type: 'celebration',
+            ctaText: 'Browse',
+            ctaUrl: '/tools',
+            dismissible: true,
+          },
+        },
+        { key: 'announcementBanner', value: 'All 56 tools verified' },
+      ]);
+      const auditSpy = vi.spyOn(AuditLog, 'create').mockResolvedValue({});
+
+      const json = vi.fn();
+      const status = vi.fn(() => ({ json }));
+
+      await updateSettings(
+        {
+          user: { _id: 'admin-1' },
+          validatedBody: {
+            announcement: {
+              enabled: true,
+              message: 'All 56 tools verified',
+              type: 'celebration',
+              ctaText: 'Browse',
+              ctaUrl: '/tools',
+              dismissible: true,
+              startsAt: '',
+              expiresAt: '',
+            },
+          },
+        },
+        { status },
+        vi.fn()
+      );
+
+      expect(updateSpy).toHaveBeenCalledWith(
+        { key: 'announcement' },
+        expect.objectContaining({
+          $set: expect.objectContaining({
+            key: 'announcement',
+            updatedBy: 'admin-1',
+          }),
+        }),
+        expect.any(Object)
+      );
+      expect(updateSpy).toHaveBeenCalledWith(
+        { key: 'announcementBanner' },
+        expect.objectContaining({
+          $set: expect.objectContaining({
+            key: 'announcementBanner',
+            value: 'All 56 tools verified',
+          }),
+        }),
+        expect.any(Object)
+      );
+      expect(auditSpy).toHaveBeenCalledWith(
+        expect.objectContaining({ action: 'SITE_SETTINGS_UPDATED' })
+      );
+      expect(status).toHaveBeenCalledWith(200);
+      expect(findSpy).toHaveBeenCalled();
+    } finally {
+      mongoose.connection._readyState = prevReady;
+    }
   });
 });

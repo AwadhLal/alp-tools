@@ -9,6 +9,7 @@ const siteSettingSchema = new mongoose.Schema(
       enum: [
         'maintenanceMode',
         'announcementBanner',
+        'announcement',
         'appVersion',
         'footerDescription',
         'supportEmail',

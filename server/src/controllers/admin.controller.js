@@ -1,4 +1,4 @@
-import { TOOL_CATEGORIES, TOOL_REGISTRY } from '@alp-tools/shared';
+import { TOOL_CATEGORIES, TOOL_REGISTRY, normalizeAnnouncement } from '@alp-tools/shared';
 import { env } from '../config/env.js';
 import { isDatabaseReady } from '../config/db.js';
 import { SUBSCRIPTION_PLANS } from '../constants/plans.js';
@@ -460,7 +460,24 @@ export async function getSettings(_req, res, next) {
 
 export async function updateSettings(req, res, next) {
   try {
-    const entries = Object.entries(req.validatedBody);
+    const payload = { ...req.validatedBody };
+    const nowIso = new Date().toISOString();
+
+    if (payload.announcement) {
+      const normalized = normalizeAnnouncement({
+        ...payload.announcement,
+        updatedAt: nowIso,
+      });
+      payload.announcement = normalized;
+      payload.announcementBanner = normalized.enabled ? normalized.message : '';
+    } else if (payload.announcementBanner !== undefined) {
+      const normalized = normalizeAnnouncement({ updatedAt: nowIso }, payload.announcementBanner);
+      normalized.updatedAt = nowIso;
+      payload.announcement = normalized;
+      payload.announcementBanner = normalized.enabled ? normalized.message : '';
+    }
+
+    const entries = Object.entries(payload);
     for (const [key, value] of entries) {
       await SiteSetting.findOneAndUpdate(
         { key },

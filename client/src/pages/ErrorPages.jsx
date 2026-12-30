@@ -46,13 +46,31 @@ export function ServerErrorPage() {
   );
 }
 
-export function MaintenancePage() {
+export function MaintenancePage({ supportEmail = '' }) {
   return (
-    <ErrorTemplate
-      code="503"
-      title="Scheduled Maintenance"
-      description="ALP Tools is undergoing maintenance and will be back online shortly."
-    />
+    <div className="container py-24 text-center space-y-4 max-w-lg">
+      <p className="text-sm font-semibold text-primary">503</p>
+      <h1 className="text-3xl font-bold tracking-tight">Scheduled Maintenance</h1>
+      <p className="text-muted-foreground">
+        ALP Tools is currently undergoing scheduled maintenance and will be back online shortly.
+      </p>
+      {supportEmail && (
+        <p className="text-xs text-muted-foreground">
+          Need urgent assistance? Contact{' '}
+          <a href={`mailto:${supportEmail}`} className="text-primary hover:underline font-medium">
+            {supportEmail}
+          </a>
+        </p>
+      )}
+      <div className="pt-2 flex flex-wrap justify-center gap-3">
+        <Link to="/status">
+          <Button variant="outline">System Status</Button>
+        </Link>
+        <Link to="/login">
+          <Button>Administrator Sign In</Button>
+        </Link>
+      </div>
+    </div>
   );
 }
 

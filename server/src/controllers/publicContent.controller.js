@@ -69,6 +69,7 @@ export async function submitFeedback(req, res, next) {
 
 export async function getPublicSiteSettings(_req, res, next) {
   try {
+    res.set('Cache-Control', 'no-store, no-cache, must-revalidate');
     const settings = await loadResolvedSiteSettings();
     return sendSuccess(res, { message: 'Public settings fetched', data: { settings } });
   } catch (err) {
