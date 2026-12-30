@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
+    "pretest": "node ../client/scripts/copyOcrAssets.js",
     "test": "vitest run",
     "lint": "eslint src tests"
   },
