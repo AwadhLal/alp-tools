@@ -181,7 +181,7 @@ alp-tools/
 │   ├── public/                   # manifest.webmanifest, sw.js, icons/, ocr/, _headers, _redirects
 │   ├── scripts/                  # copyOcrAssets.js, generateSeoAssets.js
 │   ├── src/
-│   │   ├── components/           # ui/, common/ (SeoHead, SocialLinksList), layout/, tools/, auth/
+│   │   ├── components/           # ui/, common/ (AnnouncementBanner, SeoHead, SocialLinksList), layout/, tools/, auth/
 │   │   ├── data/                 # faqData.js (39 EN/HI Q&As)
 │   │   ├── features/             # 7 tool feature modules + auth
 │   │   ├── hooks/                # usePublicSettings.js
@@ -343,7 +343,7 @@ Founded & developed by **Awadh Lal** in India (`December 31, 2026`).
 - **LinkedIn:** https://linkedin.com/in/awadhlal
 - **YouTube:** https://youtube.com/@awadh_patel_alp
 - **Instagram:** https://instagram.com/awadhpatel76
-- **X (Facebook):** https://www.facebook.com/awadh.patel.singh.76
+- **Facebook:** https://www.facebook.com/awadh.patel.singh.76
 - **X (Twitter):** https://x.com/AwadhLalPatel
 - **WhatsApp:** https://wa.me/916202340366
 - **Email:** awadhpatel177@gmail.com
