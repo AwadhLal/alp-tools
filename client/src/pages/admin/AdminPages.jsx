@@ -1,6 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
+import {
+  BRAND_INFO,
+  DEFAULT_SITE_SETTINGS,
+  EMPTY_SOCIALS,
+  SOCIAL_PLATFORMS,
+} from '@alp-tools/shared';
 import { apiRequest } from '@/services/apiClient';
 import { useAuthStore } from '@/stores/authStore';
 import { Button } from '@/components/ui/button';
@@ -495,12 +501,21 @@ export function AdminFeedbackPage() {
 }
 
 export function AdminSettingsPage() {
+  const queryClient = useQueryClient();
   const { data } = useQuery({
     queryKey: ['admin-settings'],
     queryFn: () => apiRequest('/admin/settings'),
   });
   const [maintenanceMode, setMaintenanceMode] = useState(false);
   const [banner, setBanner] = useState('');
+  const [appVersion, setAppVersion] = useState(DEFAULT_SITE_SETTINGS.appVersion);
+  const [supportEmail, setSupportEmail] = useState(DEFAULT_SITE_SETTINGS.supportEmail);
+  const [footerDescription, setFooterDescription] = useState(DEFAULT_SITE_SETTINGS.footerDescription);
+  const [officialSocials, setOfficialSocials] = useState({ ...EMPTY_SOCIALS });
+  const [founderSocials, setFounderSocials] = useState({ ...DEFAULT_SITE_SETTINGS.founderSocials });
+  const [showOfficialSocials, setShowOfficialSocials] = useState(true);
+  const [showFounderSocials, setShowFounderSocials] = useState(true);
+  const [saving, setSaving] = useState(false);
 
   const current = data?.data?.settings;
 
@@ -508,32 +523,59 @@ export function AdminSettingsPage() {
     if (current) {
       setMaintenanceMode(Boolean(current.maintenanceMode));
       setBanner(current.announcementBanner || '');
+      setAppVersion(current.appVersion || DEFAULT_SITE_SETTINGS.appVersion);
+      setSupportEmail(current.supportEmail ?? DEFAULT_SITE_SETTINGS.supportEmail);
+      setFooterDescription(current.footerDescription ?? DEFAULT_SITE_SETTINGS.footerDescription);
+      setOfficialSocials({ ...EMPTY_SOCIALS, ...(current.officialSocials || {}) });
+      setFounderSocials({ ...EMPTY_SOCIALS, ...DEFAULT_SITE_SETTINGS.founderSocials, ...(current.founderSocials || {}) });
+      setShowOfficialSocials(current.socialVisibility?.showOfficialSocials !== false);
+      setShowFounderSocials(current.socialVisibility?.showFounderSocials !== false);
     }
   }, [current]);
 
   const handleSave = async (e) => {
     e.preventDefault();
+    setSaving(true);
     try {
       await apiRequest('/admin/settings', {
         method: 'PATCH',
-        body: { maintenanceMode, announcementBanner: banner },
+        body: {
+          maintenanceMode,
+          announcementBanner: banner,
+          appVersion,
+          supportEmail,
+          footerDescription,
+          officialSocials,
+          founderSocials,
+          socialVisibility: {
+            showOfficialSocials,
+            showFounderSocials,
+          },
+        },
       });
-      toast.success('Site settings updated.');
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['admin-settings'] }),
+        queryClient.invalidateQueries({ queryKey: ['public-settings'] }),
+      ]);
+      toast.success('Site settings updated and synced.');
     } catch (err) {
       toast.error(err.message);
+    } finally {
+      setSaving(false);
     }
   };
 
   return (
-    <Card className="max-w-lg">
-      <CardHeader>
-        <CardTitle className="text-lg">Site Settings</CardTitle>
-        <CardDescription>
-          Current maintenance mode: {current?.maintenanceMode ? 'Enabled' : 'Disabled'}
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <form onSubmit={handleSave} className="space-y-4">
+    <form onSubmit={handleSave} className="space-y-6 max-w-3xl">
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">Platform &amp; Release Settings</CardTitle>
+          <CardDescription>
+            Original launch date ({BRAND_INFO.launchDate}) stays fixed. Maintenance mode:{' '}
+            {current?.maintenanceMode ? 'Enabled' : 'Disabled'}.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
           <label className="flex items-center gap-2 text-sm">
             <input
               type="checkbox"
@@ -542,15 +584,139 @@ export function AdminSettingsPage() {
             />
             Enable Maintenance Mode
           </label>
-          <Input
-            placeholder="Optional announcement banner"
-            value={banner}
-            onChange={(e) => setBanner(e.target.value)}
-          />
-          <Button type="submit">Save Settings</Button>
-        </form>
-      </CardContent>
-    </Card>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <label htmlFor="admin-app-version" className="text-xs font-medium">
+                Current Application Version
+              </label>
+              <Input
+                id="admin-app-version"
+                placeholder="1.0.0"
+                required
+                value={appVersion}
+                onChange={(e) => setAppVersion(e.target.value)}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label htmlFor="admin-support-email" className="text-xs font-medium">
+                Support Email
+              </label>
+              <Input
+                id="admin-support-email"
+                type="email"
+                placeholder="support@example.com"
+                value={supportEmail}
+                onChange={(e) => setSupportEmail(e.target.value)}
+              />
+            </div>
+          </div>
+          <div className="space-y-1.5">
+            <label htmlFor="admin-banner" className="text-xs font-medium">
+              Announcement Banner (Optional)
+            </label>
+            <Input
+              id="admin-banner"
+              placeholder="Optional announcement banner"
+              value={banner}
+              onChange={(e) => setBanner(e.target.value)}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <label htmlFor="admin-footer-desc" className="text-xs font-medium">
+              Footer Description
+            </label>
+            <textarea
+              id="admin-footer-desc"
+              rows={2}
+              maxLength={400}
+              value={footerDescription}
+              onChange={(e) => setFooterDescription(e.target.value)}
+              className="w-full rounded-md border border-input bg-background p-2.5 text-sm"
+            />
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <CardTitle className="text-lg">Official ALP Tools Social Accounts</CardTitle>
+              <CardDescription>
+                Only configured official links render in public footer &amp; brand schema. Leave blank to hide.
+              </CardDescription>
+            </div>
+            <label className="flex items-center gap-2 text-xs font-medium">
+              <input
+                type="checkbox"
+                checked={showOfficialSocials}
+                onChange={(e) => setShowOfficialSocials(e.target.checked)}
+              />
+              Visible publicly
+            </label>
+          </div>
+        </CardHeader>
+        <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {SOCIAL_PLATFORMS.map((p) => (
+            <div key={`official-${p.key}`} className="space-y-1">
+              <label htmlFor={`official-${p.key}`} className="text-xs font-medium">
+                {p.label}
+              </label>
+              <Input
+                id={`official-${p.key}`}
+                placeholder={p.placeholder}
+                value={officialSocials[p.key] || ''}
+                onChange={(e) =>
+                  setOfficialSocials((prev) => ({ ...prev, [p.key]: e.target.value }))
+                }
+              />
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <CardTitle className="text-lg">Founder Profiles ({BRAND_INFO.founderName})</CardTitle>
+              <CardDescription>
+                Displayed separately as personal founder profiles on Footer and About Us. Leave blank to hide.
+              </CardDescription>
+            </div>
+            <label className="flex items-center gap-2 text-xs font-medium">
+              <input
+                type="checkbox"
+                checked={showFounderSocials}
+                onChange={(e) => setShowFounderSocials(e.target.checked)}
+              />
+              Visible publicly
+            </label>
+          </div>
+        </CardHeader>
+        <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {SOCIAL_PLATFORMS.map((p) => (
+            <div key={`founder-${p.key}`} className="space-y-1">
+              <label htmlFor={`founder-${p.key}`} className="text-xs font-medium">
+                {p.label}
+              </label>
+              <Input
+                id={`founder-${p.key}`}
+                placeholder={p.placeholder}
+                value={founderSocials[p.key] || ''}
+                onChange={(e) =>
+                  setFounderSocials((prev) => ({ ...prev, [p.key]: e.target.value }))
+                }
+              />
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+
+      <Button type="submit" disabled={saving}>
+        {saving ? 'Saving Settings...' : 'Save Settings'}
+      </Button>
+    </form>
   );
 }
 

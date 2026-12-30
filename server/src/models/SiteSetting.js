@@ -6,7 +6,16 @@ const siteSettingSchema = new mongoose.Schema(
       type: String,
       required: true,
       unique: true,
-      enum: ['maintenanceMode', 'announcementBanner'],
+      enum: [
+        'maintenanceMode',
+        'announcementBanner',
+        'appVersion',
+        'footerDescription',
+        'supportEmail',
+        'officialSocials',
+        'founderSocials',
+        'socialVisibility',
+      ],
     },
     value: { type: mongoose.Schema.Types.Mixed, required: true },
     updatedBy: {

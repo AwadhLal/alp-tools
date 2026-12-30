@@ -8,4 +8,4 @@ Disallow: /auth
 Disallow: /login
 Disallow: /register
 
-Sitemap: https://alptools.example.com/sitemap.xml
+Sitemap: https://alp-tools.vercel.app/sitemap.xml

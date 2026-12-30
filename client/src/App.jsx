@@ -40,6 +40,7 @@ const lazyNamed = (loader, exportName) =>
 
 const BlogListPage = lazyNamed(() => import('@/pages/BlogPages'), 'BlogListPage');
 const BlogDetailPage = lazyNamed(() => import('@/pages/BlogPages'), 'BlogDetailPage');
+const ChangelogPage = lazyNamed(() => import('@/pages/ChangelogPage'), 'ChangelogPage');
 const PrivacyPolicyPage = lazyNamed(() => import('@/pages/LegalPages'), 'PrivacyPolicyPage');
 const TermsPage = lazyNamed(() => import('@/pages/LegalPages'), 'TermsPage');
 const RefundPolicyPage = lazyNamed(() => import('@/pages/LegalPages'), 'RefundPolicyPage');
@@ -109,6 +110,7 @@ export function AppRoutes() {
           <Route path="/blog" element={<BlogListPage />} />
           <Route path="/blog/:slug" element={<BlogDetailPage />} />
           <Route path="/about" element={<AboutPage />} />
+        <Route path="/changelog" element={<ChangelogPage />} />
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/pricing" element={<PricingPage />} />
         <Route path="/status" element={<StatusPage />} />

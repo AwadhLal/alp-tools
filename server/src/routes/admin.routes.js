@@ -1,3 +1,4 @@
+import { URL } from 'node:url';
 import { Router } from 'express';
 import { z } from 'zod';
 import {
@@ -65,9 +66,78 @@ const blogCreateSchema = z.object({
 
 const blogUpdateSchema = blogCreateSchema.partial();
 
+const safeHttpUrl = z
+  .string()
+  .trim()
+  .max(300)
+  .refine(
+    (val) => {
+      if (!val) return true;
+      try {
+        const parsed = new URL(val);
+        return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+      } catch {
+        return false;
+      }
+    },
+    { message: 'Enter a valid http(s) URL or leave empty' }
+  );
+
+const safeEmailField = z
+  .string()
+  .trim()
+  .max(254)
+  .refine((val) => !val || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val.replace(/^mailto:/i, '').trim()), {
+    message: 'Enter a valid email address or leave empty',
+  });
+
+const safeWhatsappField = z
+  .string()
+  .trim()
+  .max(120)
+  .refine(
+    (val) => {
+      if (!val) return true;
+      if (/^https:\/\/(wa\.me|api\.whatsapp\.com)\//i.test(val)) return true;
+      const digits = val.replace(/[^\d]/g, '');
+      return digits.length >= 8 && digits.length <= 15 && /^[+\d\s-]+$/.test(val);
+    },
+    { message: 'Enter a valid https://wa.me/... link or phone number' }
+  );
+
+const socialProfilesSchema = z
+  .object({
+    github: safeHttpUrl.optional().default(''),
+    linkedin: safeHttpUrl.optional().default(''),
+    youtube: safeHttpUrl.optional().default(''),
+    instagram: safeHttpUrl.optional().default(''),
+    facebook: safeHttpUrl.optional().default(''),
+    x: safeHttpUrl.optional().default(''),
+    email: safeEmailField.optional().default(''),
+    whatsapp: safeWhatsappField.optional().default(''),
+  })
+  .partial();
+
 const settingsSchema = z.object({
   maintenanceMode: z.boolean().optional(),
   announcementBanner: z.string().trim().max(300).optional(),
+  appVersion: z
+    .string()
+    .trim()
+    .min(1)
+    .max(32)
+    .regex(/^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$/, 'Use semantic version e.g. 1.0.0')
+    .optional(),
+  footerDescription: z.string().trim().max(400).optional(),
+  supportEmail: safeEmailField.optional(),
+  officialSocials: socialProfilesSchema.optional(),
+  founderSocials: socialProfilesSchema.optional(),
+  socialVisibility: z
+    .object({
+      showOfficialSocials: z.boolean().optional(),
+      showFounderSocials: z.boolean().optional(),
+    })
+    .optional(),
 });
 
 const adUpdateSchema = z.object({

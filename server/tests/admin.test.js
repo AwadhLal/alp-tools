@@ -115,12 +115,38 @@ describe('Admin RBAC & Last Super-Admin Guard', () => {
 });
 
 describe('Public Content Endpoints', () => {
-  it('GET /api/v1/site/public-settings returns safe defaults without DB', async () => {
+  it('GET /api/v1/site/public-settings returns safe launch branding defaults without DB', async () => {
     const res = await request(app).get('/api/v1/site/public-settings');
     expect(res.status).toBe(200);
-    expect(res.body.data.settings).toEqual({
+    expect(res.body.data.settings).toMatchObject({
       maintenanceMode: false,
       announcementBanner: '',
+      appVersion: '1.0.0',
+      supportEmail: 'awadhpatel177@gmail.com',
+      officialSocials: {
+        github: '',
+        linkedin: '',
+        youtube: '',
+        instagram: '',
+        facebook: '',
+        x: '',
+        email: '',
+        whatsapp: '',
+      },
+      founderSocials: {
+        github: 'https://github.com/awadhlal',
+        linkedin: 'https://linkedin.com/in/awadhlal',
+        youtube: 'https://youtube.com/@awadh_patel_alp',
+        instagram: 'https://instagram.com/awadhpatel76',
+        facebook: '',
+        x: 'https://x.com/AwadhLalPatel',
+        email: 'awadhpatel177@gmail.com',
+        whatsapp: 'https://wa.me/916202340366',
+      },
+      socialVisibility: {
+        showOfficialSocials: true,
+        showFounderSocials: true,
+      },
     });
   });
 

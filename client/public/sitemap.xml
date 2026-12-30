@@ -1,311 +1,315 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://alptools.example.com/</loc>
+    <loc>https://alp-tools.vercel.app/</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools</loc>
+    <loc>https://alp-tools.vercel.app/tools</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/about</loc>
+    <loc>https://alp-tools.vercel.app/about</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/contact</loc>
+    <loc>https://alp-tools.vercel.app/changelog</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/faq</loc>
+    <loc>https://alp-tools.vercel.app/contact</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/blog</loc>
+    <loc>https://alp-tools.vercel.app/faq</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/pricing</loc>
+    <loc>https://alp-tools.vercel.app/blog</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/privacy-policy</loc>
+    <loc>https://alp-tools.vercel.app/pricing</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/terms-and-conditions</loc>
+    <loc>https://alp-tools.vercel.app/privacy-policy</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/cookie-policy</loc>
+    <loc>https://alp-tools.vercel.app/terms-and-conditions</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/refund-policy</loc>
+    <loc>https://alp-tools.vercel.app/cookie-policy</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/disclaimer</loc>
+    <loc>https://alp-tools.vercel.app/refund-policy</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/accessibility</loc>
+    <loc>https://alp-tools.vercel.app/disclaimer</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/status</loc>
+    <loc>https://alp-tools.vercel.app/accessibility</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/pdf</loc>
+    <loc>https://alp-tools.vercel.app/status</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/image</loc>
+    <loc>https://alp-tools.vercel.app/tools/pdf</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/student</loc>
+    <loc>https://alp-tools.vercel.app/tools/image</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/developer</loc>
+    <loc>https://alp-tools.vercel.app/tools/student</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/utility</loc>
+    <loc>https://alp-tools.vercel.app/tools/developer</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/business</loc>
+    <loc>https://alp-tools.vercel.app/tools/utility</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/ai</loc>
+    <loc>https://alp-tools.vercel.app/tools/business</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/pdf/merge-pdf</loc>
+    <loc>https://alp-tools.vercel.app/tools/ai</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/pdf/split-pdf</loc>
+    <loc>https://alp-tools.vercel.app/tools/pdf/merge-pdf</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/pdf/compress-pdf</loc>
+    <loc>https://alp-tools.vercel.app/tools/pdf/split-pdf</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/pdf/jpg-to-pdf</loc>
+    <loc>https://alp-tools.vercel.app/tools/pdf/compress-pdf</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/pdf/pdf-to-jpg</loc>
+    <loc>https://alp-tools.vercel.app/tools/pdf/jpg-to-pdf</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/pdf/rotate-pdf</loc>
+    <loc>https://alp-tools.vercel.app/tools/pdf/pdf-to-jpg</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/pdf/protect-pdf</loc>
+    <loc>https://alp-tools.vercel.app/tools/pdf/rotate-pdf</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/pdf/unlock-pdf</loc>
+    <loc>https://alp-tools.vercel.app/tools/pdf/protect-pdf</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/image/image-compressor</loc>
+    <loc>https://alp-tools.vercel.app/tools/pdf/unlock-pdf</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/image/image-resizer</loc>
+    <loc>https://alp-tools.vercel.app/tools/image/image-compressor</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/image/image-cropper</loc>
+    <loc>https://alp-tools.vercel.app/tools/image/image-resizer</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/image/image-converter</loc>
+    <loc>https://alp-tools.vercel.app/tools/image/image-cropper</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/image/passport-size-photo-maker</loc>
+    <loc>https://alp-tools.vercel.app/tools/image/image-converter</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/image/signature-resizer</loc>
+    <loc>https://alp-tools.vercel.app/tools/image/passport-size-photo-maker</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/image/background-remover</loc>
+    <loc>https://alp-tools.vercel.app/tools/image/signature-resizer</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/image/image-to-text</loc>
+    <loc>https://alp-tools.vercel.app/tools/image/background-remover</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/student/cgpa-calculator</loc>
+    <loc>https://alp-tools.vercel.app/tools/image/image-to-text</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/student/percentage-calculator</loc>
+    <loc>https://alp-tools.vercel.app/tools/student/cgpa-calculator</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/student/attendance-calculator</loc>
+    <loc>https://alp-tools.vercel.app/tools/student/percentage-calculator</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/student/marks-calculator</loc>
+    <loc>https://alp-tools.vercel.app/tools/student/attendance-calculator</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/student/study-planner</loc>
+    <loc>https://alp-tools.vercel.app/tools/student/marks-calculator</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/student/resume-builder</loc>
+    <loc>https://alp-tools.vercel.app/tools/student/study-planner</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/student/typing-speed-test</loc>
+    <loc>https://alp-tools.vercel.app/tools/student/resume-builder</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/student/word-counter</loc>
+    <loc>https://alp-tools.vercel.app/tools/student/typing-speed-test</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/developer/json-formatter</loc>
+    <loc>https://alp-tools.vercel.app/tools/student/word-counter</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/developer/base64-encoder-decoder</loc>
+    <loc>https://alp-tools.vercel.app/tools/developer/json-formatter</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/developer/jwt-decoder</loc>
+    <loc>https://alp-tools.vercel.app/tools/developer/base64-encoder-decoder</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/developer/regex-tester</loc>
+    <loc>https://alp-tools.vercel.app/tools/developer/jwt-decoder</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/developer/uuid-generator</loc>
+    <loc>https://alp-tools.vercel.app/tools/developer/regex-tester</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/developer/color-picker</loc>
+    <loc>https://alp-tools.vercel.app/tools/developer/uuid-generator</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/developer/html-preview</loc>
+    <loc>https://alp-tools.vercel.app/tools/developer/color-picker</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/developer/url-encoder-decoder</loc>
+    <loc>https://alp-tools.vercel.app/tools/developer/html-preview</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/utility/age-calculator</loc>
+    <loc>https://alp-tools.vercel.app/tools/developer/url-encoder-decoder</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/utility/emi-calculator</loc>
+    <loc>https://alp-tools.vercel.app/tools/utility/age-calculator</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/utility/qr-code-generator</loc>
+    <loc>https://alp-tools.vercel.app/tools/utility/emi-calculator</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/utility/password-generator</loc>
+    <loc>https://alp-tools.vercel.app/tools/utility/qr-code-generator</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/utility/unit-converter</loc>
+    <loc>https://alp-tools.vercel.app/tools/utility/password-generator</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/utility/discount-calculator</loc>
+    <loc>https://alp-tools.vercel.app/tools/utility/unit-converter</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/utility/date-calculator</loc>
+    <loc>https://alp-tools.vercel.app/tools/utility/discount-calculator</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/utility/text-case-converter</loc>
+    <loc>https://alp-tools.vercel.app/tools/utility/date-calculator</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/business/invoice-generator</loc>
+    <loc>https://alp-tools.vercel.app/tools/utility/text-case-converter</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/business/quotation-generator</loc>
+    <loc>https://alp-tools.vercel.app/tools/business/invoice-generator</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/business/gst-calculator</loc>
+    <loc>https://alp-tools.vercel.app/tools/business/quotation-generator</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/business/profit-calculator</loc>
+    <loc>https://alp-tools.vercel.app/tools/business/gst-calculator</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/business/digital-visiting-card</loc>
+    <loc>https://alp-tools.vercel.app/tools/business/profit-calculator</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/business/bill-generator</loc>
+    <loc>https://alp-tools.vercel.app/tools/business/digital-visiting-card</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/business/expense-tracker</loc>
+    <loc>https://alp-tools.vercel.app/tools/business/bill-generator</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/business/udhaar-manager</loc>
+    <loc>https://alp-tools.vercel.app/tools/business/expense-tracker</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/ai/ai-resume-analyzer</loc>
+    <loc>https://alp-tools.vercel.app/tools/business/udhaar-manager</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/ai/ai-email-writer</loc>
+    <loc>https://alp-tools.vercel.app/tools/ai/ai-resume-analyzer</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/ai/ai-text-summarizer</loc>
+    <loc>https://alp-tools.vercel.app/tools/ai/ai-email-writer</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/ai/ai-grammar-checker</loc>
+    <loc>https://alp-tools.vercel.app/tools/ai/ai-text-summarizer</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/ai/ai-application-writer</loc>
+    <loc>https://alp-tools.vercel.app/tools/ai/ai-grammar-checker</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/ai/ai-interview-assistant</loc>
+    <loc>https://alp-tools.vercel.app/tools/ai/ai-application-writer</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/ai/ai-translator</loc>
+    <loc>https://alp-tools.vercel.app/tools/ai/ai-interview-assistant</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://alptools.example.com/tools/ai/ai-document-assistant</loc>
+    <loc>https://alp-tools.vercel.app/tools/ai/ai-translator</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://alp-tools.vercel.app/tools/ai/ai-document-assistant</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
 </urlset>

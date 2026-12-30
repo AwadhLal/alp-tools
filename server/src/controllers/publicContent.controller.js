@@ -3,8 +3,8 @@ import { isDatabaseReady } from '../config/db.js';
 import { BlogPost } from '../models/BlogPost.js';
 import { ContactMessage } from '../models/ContactMessage.js';
 import { Feedback } from '../models/Feedback.js';
-import { SiteSetting } from '../models/SiteSetting.js';
 import { collectIntegrationDiagnostics } from '../services/integrationHealth.service.js';
+import { loadResolvedSiteSettings } from '../services/siteSettings.service.js';
 import { Advertisement } from '../models/Advertisement.js';
 import { sendError, sendSuccess } from '../utils/apiResponse.js';
 
@@ -69,13 +69,7 @@ export async function submitFeedback(req, res, next) {
 
 export async function getPublicSiteSettings(_req, res, next) {
   try {
-    const settings = { maintenanceMode: false, announcementBanner: '' };
-    if (isDatabaseReady()) {
-      const rows = await SiteSetting.find();
-      for (const row of rows) {
-        settings[row.key] = row.value;
-      }
-    }
+    const settings = await loadResolvedSiteSettings();
     return sendSuccess(res, { message: 'Public settings fetched', data: { settings } });
   } catch (err) {
     return next(err);

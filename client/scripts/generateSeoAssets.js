@@ -12,7 +12,7 @@ const resolvedOrigin =
     ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
     : '') ||
   (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : '') ||
-  'https://alptools.example.com';
+  'https://alp-tools.vercel.app';
 
 const baseUrl = resolvedOrigin.replace(/\/$/, '');
 
@@ -20,6 +20,7 @@ const staticRoutes = [
   '/',
   '/tools',
   '/about',
+  '/changelog',
   '/contact',
   '/faq',
   '/blog',

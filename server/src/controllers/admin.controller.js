@@ -4,6 +4,7 @@ import { isDatabaseReady } from '../config/db.js';
 import { SUBSCRIPTION_PLANS } from '../constants/plans.js';
 import { getUtcDayBounds } from '../services/aiQuota.service.js';
 import { collectIntegrationDiagnostics } from '../services/integrationHealth.service.js';
+import { loadResolvedSiteSettings } from '../services/siteSettings.service.js';
 import { User } from '../models/User.js';
 import { ToolUsage } from '../models/ToolUsage.js';
 import { UsageQuota } from '../models/UsageQuota.js';
@@ -450,11 +451,7 @@ export async function deleteBlogPost(req, res, next) {
 
 export async function getSettings(_req, res, next) {
   try {
-    const rows = await SiteSetting.find();
-    const settings = { maintenanceMode: false, announcementBanner: '' };
-    for (const row of rows) {
-      settings[row.key] = row.value;
-    }
+    const settings = await loadResolvedSiteSettings();
     return sendSuccess(res, { message: 'Settings fetched', data: { settings } });
   } catch (err) {
     return next(err);
@@ -480,7 +477,8 @@ export async function updateSettings(req, res, next) {
       safeMetadata: { keys: entries.map(([k]) => k) },
     });
 
-    return sendSuccess(res, { message: 'Settings updated', data: { settings: req.validatedBody } });
+    const settings = await loadResolvedSiteSettings();
+    return sendSuccess(res, { message: 'Settings updated', data: { settings } });
   } catch (err) {
     return next(err);
   }
