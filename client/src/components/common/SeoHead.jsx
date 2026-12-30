@@ -1,11 +1,13 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   BRAND_INFO,
   SOCIAL_PLATFORMS,
   getToolBySlug,
   normalizeSocialHref,
 } from '@alp-tools/shared';
+import { getFaqData } from '@/data/faqData';
 import { usePublicSettings } from '@/hooks/usePublicSettings';
 
 const NOINDEX_PREFIXES = [
@@ -41,6 +43,7 @@ function collectVerifiedHttpUrls(socials) {
 
 export function SeoHead() {
   const { pathname } = useLocation();
+  const { i18n } = useTranslation();
   const settings = usePublicSettings();
 
   useEffect(() => {
@@ -101,6 +104,22 @@ export function SeoHead() {
     } else if (pathname === '/changelog') {
       title = `Changelog | ${BRAND_INFO.name}`;
       description = `Release history for ${BRAND_INFO.name}, starting with Version ${BRAND_INFO.initialVersion} (${BRAND_INFO.launchDate}).`;
+    } else if (pathname === '/faq') {
+      const faqData = getFaqData(i18n.language);
+      title = `Frequently Asked Questions | ${BRAND_INFO.name}`;
+      description = `Frequently asked questions about ${BRAND_INFO.name}: browser-local vs. server processing, 5 MB upload limits, AI quotas, accounts, and support.`;
+      ldJson = {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: faqData.items.map((item) => ({
+          '@type': 'Question',
+          name: item.q,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: item.a,
+          },
+        })),
+      };
     } else if (toolMatch) {
       const tool = getToolBySlug(toolMatch[1], toolMatch[2]);
       if (tool) {
@@ -132,7 +151,7 @@ export function SeoHead() {
       document.head.appendChild(script);
     }
     script.textContent = JSON.stringify(ldJson);
-  }, [pathname, settings]);
+  }, [pathname, i18n.language, settings]);
 
   return null;
 }

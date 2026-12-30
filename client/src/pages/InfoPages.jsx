@@ -340,24 +340,25 @@ export function PricingPage() {
       name: 'Free',
       amountMinor: 0,
       currency: 'INR',
-      features: ['All client-side digital tools', '15 AI requests per day (when AI is enabled)'],
+      features: ['All client-side digital tools', '15 AI requests per day'],
     },
     {
       id: 'PRO',
       name: 'Pro',
       amountMinor: 9900,
       currency: 'INR',
-      features: ['150 AI requests per day (when AI is enabled)', 'Ad-free experience'],
+      features: ['150 AI requests per day', 'Ad-free experience'],
     },
     {
       id: 'BUSINESS',
       name: 'Business',
       amountMinor: 29900,
       currency: 'INR',
-      features: ['500 AI requests per day (when AI is enabled)', 'Full Business Workspace'],
+      features: ['500 AI requests per day', 'Full Business Workspace'],
     },
   ];
   const paymentsEnabled = Boolean(data?.data?.paymentsEnabled);
+  const razorpayMode = data?.data?.razorpayMode || (paymentsEnabled ? 'test' : 'none');
 
   const handleUpgrade = async (planId) => {
     setBusyPlan(planId);
@@ -402,8 +403,10 @@ export function PricingPage() {
       <div className="text-center space-y-2 max-w-2xl mx-auto">
         <h1 className="text-3xl font-bold tracking-tight">Plans &amp; Pricing</h1>
         <p className="text-muted-foreground">
-          {paymentsEnabled
+          {paymentsEnabled && razorpayMode === 'live'
             ? 'Choose a plan backed by verified online checkout.'
+            : paymentsEnabled
+            ? 'Razorpay is currently running in Test Mode while billing policies await final approval. Free tools remain available without an account.'
             : 'Online checkout is currently unavailable while payment gateway setup and billing policies are being finalized. Free tools remain available without an account.'}
         </p>
       </div>
@@ -523,15 +526,6 @@ export function StatusPage() {
           </CardContent>
         </Card>
       )}
-    </div>
-  );
-}
-
-export function LegalPage({ title, summary }) {
-  return (
-    <div className="container max-w-3xl py-12 space-y-4">
-      <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
-      <p className="text-muted-foreground leading-relaxed">{summary}</p>
     </div>
   );
 }

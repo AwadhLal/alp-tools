@@ -9,7 +9,7 @@ export const SUBSCRIPTION_PLANS = [
     adFree: false,
     features: [
       'All client-side digital tools',
-      '15 AI requests per day (when AI is enabled)',
+      '15 AI requests per day',
       'Standard resume & invoice exports',
     ],
   },
@@ -22,7 +22,7 @@ export const SUBSCRIPTION_PLANS = [
     dailyAiLimit: 150,
     adFree: true,
     features: [
-      '150 AI requests per day (when AI is enabled)',
+      '150 AI requests per day',
       'Ad-free experience',
       'Higher server processing quotas',
     ],
@@ -36,7 +36,7 @@ export const SUBSCRIPTION_PLANS = [
     dailyAiLimit: 500,
     adFree: true,
     features: [
-      '500 AI requests per day (when AI is enabled)',
+      '500 AI requests per day',
       'Ad-free experience',
       'Full Business Workspace & CSV reports',
     ],

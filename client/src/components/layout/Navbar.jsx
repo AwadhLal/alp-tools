@@ -128,7 +128,7 @@ export function Navbar() {
                           <span className="font-medium truncate">{cat.name}</span>
                         </span>
                         <span className="text-xs text-muted-foreground shrink-0">
-                          {count > 0 ? count : 'Config'}
+                          {count > 0 ? count : '0'}
                         </span>
                       </Link>
                     );

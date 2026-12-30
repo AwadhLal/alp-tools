@@ -17,7 +17,6 @@ import {
   ContactPage,
   PricingPage,
   StatusPage,
-  LegalPage,
 } from '@/pages/InfoPages';
 import {
   LoginPage,
@@ -41,6 +40,7 @@ const lazyNamed = (loader, exportName) =>
 const BlogListPage = lazyNamed(() => import('@/pages/BlogPages'), 'BlogListPage');
 const BlogDetailPage = lazyNamed(() => import('@/pages/BlogPages'), 'BlogDetailPage');
 const ChangelogPage = lazyNamed(() => import('@/pages/ChangelogPage'), 'ChangelogPage');
+const FaqPage = lazyNamed(() => import('@/pages/FaqPage'), 'FaqPage');
 const PrivacyPolicyPage = lazyNamed(() => import('@/pages/LegalPages'), 'PrivacyPolicyPage');
 const TermsPage = lazyNamed(() => import('@/pages/LegalPages'), 'TermsPage');
 const RefundPolicyPage = lazyNamed(() => import('@/pages/LegalPages'), 'RefundPolicyPage');
@@ -114,15 +114,7 @@ export function AppRoutes() {
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/pricing" element={<PricingPage />} />
         <Route path="/status" element={<StatusPage />} />
-        <Route
-          path="/faq"
-          element={
-            <LegalPage
-              title="Frequently Asked Questions"
-              summary="Client-side tools process data locally in your browser. Server-side and AI tools disclose remote processing before you submit any content."
-            />
-          }
-        />
+        <Route path="/faq" element={<FaqPage />} />
         <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
         <Route path="/terms-and-conditions" element={<TermsPage />} />
         <Route path="/cookie-policy" element={<CookiePolicyPage />} />

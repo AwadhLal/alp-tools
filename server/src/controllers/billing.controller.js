@@ -37,11 +37,18 @@ async function activateUserPlan(userId, planId) {
 }
 
 export function listPlans(_req, res) {
+  const razorpayMode = env.RAZORPAY_KEY_ID.startsWith('rzp_live_')
+    ? 'live'
+    : env.RAZORPAY_KEY_ID.startsWith('rzp_test_')
+    ? 'test'
+    : 'none';
+
   return sendSuccess(res, {
     message: 'Plans fetched',
     data: {
       plans: SUBSCRIPTION_PLANS,
       paymentsEnabled: env.isRazorpayConfigured,
+      razorpayMode,
     },
   });
 }
