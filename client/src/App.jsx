@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from 'sonner';
@@ -12,7 +12,6 @@ import { ToolsPage } from '@/pages/ToolsPage';
 import { CategoryPage } from '@/pages/CategoryPage';
 import { ToolDetailPage } from '@/pages/ToolDetailPage';
 import { SearchPage } from '@/pages/SearchPage';
-import { BlogListPage, BlogDetailPage } from '@/pages/BlogPages';
 import {
   AboutPage,
   ContactPage,
@@ -21,14 +20,6 @@ import {
   LegalPage,
 } from '@/pages/InfoPages';
 import {
-  PrivacyPolicyPage,
-  TermsPage,
-  RefundPolicyPage,
-  CookiePolicyPage,
-  DisclaimerPage,
-  AccessibilityPage,
-} from '@/pages/LegalPages';
-import {
   LoginPage,
   RegisterPage,
   VerifyEmailPage,
@@ -36,41 +27,6 @@ import {
   ResetPasswordPage,
   OAuthCallbackPage,
 } from '@/pages/auth/AuthPages';
-import { DashboardLayout } from '@/pages/dashboard/DashboardLayout';
-import {
-  DashboardOverviewPage,
-  DashboardFavoritesPage,
-  DashboardHistoryPage,
-  DashboardProfilePage,
-  DashboardSecurityPage,
-  DashboardSettingsPage,
-  DashboardSubscriptionPage,
-  DashboardNotificationsPage,
-} from '@/pages/dashboard/DashboardPages';
-import { AdminLayout } from '@/pages/admin/AdminLayout';
-import {
-  AdminOverviewPage,
-  AdminAnalyticsPage,
-  AdminUsersPage,
-  AdminToolsPage,
-  AdminBlogPage,
-  AdminFeedbackPage,
-  AdminSettingsPage,
-  AdminAuditLogsPage,
-  AdminSystemHealthPage,
-  AdminPaymentsPage,
-  AdminAdvertisementsPage,
-} from '@/pages/admin/AdminPages';
-import { BusinessLayout } from '@/pages/business/BusinessLayout';
-import {
-  BusinessOverviewPage,
-  BusinessCustomersPage,
-  BusinessInvoicesPage,
-  BusinessQuotationsPage,
-  BusinessExpensesPage,
-  BusinessLedgerPage,
-  BusinessReportsPage,
-} from '@/pages/business/BusinessPages';
 import {
   NotFoundPage,
   ForbiddenPage,
@@ -78,6 +34,50 @@ import {
   MaintenancePage,
   OfflinePage,
 } from '@/pages/ErrorPages';
+
+const lazyNamed = (loader, exportName) =>
+  lazy(() => loader().then((mod) => ({ default: mod[exportName] })));
+
+const BlogListPage = lazyNamed(() => import('@/pages/BlogPages'), 'BlogListPage');
+const BlogDetailPage = lazyNamed(() => import('@/pages/BlogPages'), 'BlogDetailPage');
+const PrivacyPolicyPage = lazyNamed(() => import('@/pages/LegalPages'), 'PrivacyPolicyPage');
+const TermsPage = lazyNamed(() => import('@/pages/LegalPages'), 'TermsPage');
+const RefundPolicyPage = lazyNamed(() => import('@/pages/LegalPages'), 'RefundPolicyPage');
+const CookiePolicyPage = lazyNamed(() => import('@/pages/LegalPages'), 'CookiePolicyPage');
+const DisclaimerPage = lazyNamed(() => import('@/pages/LegalPages'), 'DisclaimerPage');
+const AccessibilityPage = lazyNamed(() => import('@/pages/LegalPages'), 'AccessibilityPage');
+
+const DashboardLayout = lazyNamed(() => import('@/pages/dashboard/DashboardLayout'), 'DashboardLayout');
+const DashboardOverviewPage = lazyNamed(() => import('@/pages/dashboard/DashboardPages'), 'DashboardOverviewPage');
+const DashboardFavoritesPage = lazyNamed(() => import('@/pages/dashboard/DashboardPages'), 'DashboardFavoritesPage');
+const DashboardHistoryPage = lazyNamed(() => import('@/pages/dashboard/DashboardPages'), 'DashboardHistoryPage');
+const DashboardProfilePage = lazyNamed(() => import('@/pages/dashboard/DashboardPages'), 'DashboardProfilePage');
+const DashboardSecurityPage = lazyNamed(() => import('@/pages/dashboard/DashboardPages'), 'DashboardSecurityPage');
+const DashboardSettingsPage = lazyNamed(() => import('@/pages/dashboard/DashboardPages'), 'DashboardSettingsPage');
+const DashboardSubscriptionPage = lazyNamed(() => import('@/pages/dashboard/DashboardPages'), 'DashboardSubscriptionPage');
+const DashboardNotificationsPage = lazyNamed(() => import('@/pages/dashboard/DashboardPages'), 'DashboardNotificationsPage');
+
+const AdminLayout = lazyNamed(() => import('@/pages/admin/AdminLayout'), 'AdminLayout');
+const AdminOverviewPage = lazyNamed(() => import('@/pages/admin/AdminPages'), 'AdminOverviewPage');
+const AdminAnalyticsPage = lazyNamed(() => import('@/pages/admin/AdminPages'), 'AdminAnalyticsPage');
+const AdminUsersPage = lazyNamed(() => import('@/pages/admin/AdminPages'), 'AdminUsersPage');
+const AdminToolsPage = lazyNamed(() => import('@/pages/admin/AdminPages'), 'AdminToolsPage');
+const AdminBlogPage = lazyNamed(() => import('@/pages/admin/AdminPages'), 'AdminBlogPage');
+const AdminFeedbackPage = lazyNamed(() => import('@/pages/admin/AdminPages'), 'AdminFeedbackPage');
+const AdminSettingsPage = lazyNamed(() => import('@/pages/admin/AdminPages'), 'AdminSettingsPage');
+const AdminAuditLogsPage = lazyNamed(() => import('@/pages/admin/AdminPages'), 'AdminAuditLogsPage');
+const AdminSystemHealthPage = lazyNamed(() => import('@/pages/admin/AdminPages'), 'AdminSystemHealthPage');
+const AdminPaymentsPage = lazyNamed(() => import('@/pages/admin/AdminPages'), 'AdminPaymentsPage');
+const AdminAdvertisementsPage = lazyNamed(() => import('@/pages/admin/AdminPages'), 'AdminAdvertisementsPage');
+
+const BusinessLayout = lazyNamed(() => import('@/pages/business/BusinessLayout'), 'BusinessLayout');
+const BusinessOverviewPage = lazyNamed(() => import('@/pages/business/BusinessPages'), 'BusinessOverviewPage');
+const BusinessCustomersPage = lazyNamed(() => import('@/pages/business/BusinessPages'), 'BusinessCustomersPage');
+const BusinessInvoicesPage = lazyNamed(() => import('@/pages/business/BusinessPages'), 'BusinessInvoicesPage');
+const BusinessQuotationsPage = lazyNamed(() => import('@/pages/business/BusinessPages'), 'BusinessQuotationsPage');
+const BusinessExpensesPage = lazyNamed(() => import('@/pages/business/BusinessPages'), 'BusinessExpensesPage');
+const BusinessLedgerPage = lazyNamed(() => import('@/pages/business/BusinessPages'), 'BusinessLedgerPage');
+const BusinessReportsPage = lazyNamed(() => import('@/pages/business/BusinessPages'), 'BusinessReportsPage');
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -92,6 +92,13 @@ export function AppRoutes() {
   return (
     <>
       <SeoHead />
+      <Suspense
+        fallback={
+          <div className="container py-16 text-center text-sm text-muted-foreground">
+            Loading page...
+          </div>
+        }
+      >
       <Routes>
         <Route element={<MainLayout />}>
           <Route path="/" element={<HomePage />} />
@@ -195,6 +202,7 @@ export function AppRoutes() {
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
+      </Suspense>
     </>
   );
 }

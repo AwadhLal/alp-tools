@@ -2,12 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { Download, Loader2, RotateCcw, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { FileDropzone } from '@/components/tools/FileDropzone';
+import { postWorkerForm } from '@/services/workerClient';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { downloadBlob, formatBytes } from '@/utils/fileHelpers';
-
-const API_BASE = import.meta.env.VITE_API_URL || '/api/v1';
 
 const CHECKER_STYLE = {
   backgroundImage:
@@ -127,19 +126,11 @@ export default function BackgroundRemoverTool({ tool }) {
       const form = new FormData();
       form.append('file', files[0]);
 
-      const res = await fetch(`${API_BASE}/processing/image/remove-background`, {
-        method: 'POST',
-        body: form,
-        credentials: 'include',
+      const { blob } = await postWorkerForm('/processing/image/remove-background', form, {
         signal: controller.signal,
+        onSlowStart: () =>
+          toast.info('Waking up processing server on free hosting — this may take up to a minute.'),
       });
-
-      if (!res.ok) {
-        const errJson = await res.json().catch(() => null);
-        throw new Error(errJson?.message || `Background removal failed (${res.status})`);
-      }
-
-      const blob = await res.blob();
       const baseName = files[0].name.replace(/\.[^.]+$/, '');
       setResult({
         blob,

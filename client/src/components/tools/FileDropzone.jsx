@@ -7,7 +7,7 @@ export function FileDropzone({
   files = [],
   onFilesChange,
   acceptedFormats = [],
-  maxFileSizeMB = 20,
+  maxFileSizeMB = 5,
   multiple = false,
   label = 'Drop files here or click to browse',
   onError,

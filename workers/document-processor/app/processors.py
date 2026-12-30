@@ -1,3 +1,4 @@
+import gc
 import io
 import os
 import re
@@ -14,6 +15,7 @@ from pypdf.errors import FileNotDecryptedError, PdfReadError
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 U2NETP_PATH = BASE_DIR / "models" / "u2netp.onnx"
+MAX_IMAGE_DIM = int(os.environ.get("WORKER_MAX_IMAGE_DIM", "3072"))
 
 _ort_session: Optional[ort.InferenceSession] = None
 
@@ -57,8 +59,12 @@ def get_bg_session() -> ort.InferenceSession:
                 code="MODEL_NOT_INSTALLED",
             )
         opts = ort.SessionOptions()
-        opts.intra_op_num_threads = 2
+        # Disable CPU arena/pattern growth and limit threads so RSS stays well under 512 MB
+        opts.enable_cpu_mem_arena = False
+        opts.enable_mem_pattern = False
+        opts.intra_op_num_threads = 1
         opts.inter_op_num_threads = 1
+        opts.add_session_config_entry("session.intra_op.allow_spinning", "0")
         _ort_session = ort.InferenceSession(
             str(U2NETP_PATH), sess_options=opts, providers=["CPUExecutionProvider"]
         )
@@ -167,6 +173,8 @@ def compress_pdf_bytes(data: bytes, preset: str, work_dir: Path, timeout_sec: in
     out_buf = io.BytesIO()
     writer.write(out_buf)
     out_bytes = out_buf.getvalue()
+    out_buf.close()
+    gc.collect()
 
     return {
         "bytes": out_bytes,
@@ -281,15 +289,22 @@ def remove_background_bytes(data: bytes, bg_color: Optional[str] = None) -> dict
         raise WorkerProcessingError("Background color must be a #RRGGBB hex value.", 400, "INVALID_COLOR")
 
     try:
-        orig_img = Image.open(io.BytesIO(data)).convert("RGBA")
+        with Image.open(io.BytesIO(data)) as decoded:
+            orig_img = decoded.convert("RGBA")
     except Exception as exc:
         raise WorkerProcessingError(f"Could not decode image: {exc}", 400, "INVALID_IMAGE") from exc
 
     w, h = orig_img.size
     if w > 6000 or h > 6000 or w < 2 or h < 2:
+        orig_img.close()
         raise WorkerProcessingError(
             "Image dimensions must be between 2x2 and 6000x6000 pixels.", 400, "IMAGE_TOO_LARGE"
         )
+
+    # Bound working pixel resolution on free-tier containers to keep peak RSS below 512 MB
+    if max(w, h) > MAX_IMAGE_DIM:
+        orig_img.thumbnail((MAX_IMAGE_DIM, MAX_IMAGE_DIM), Image.Resampling.LANCZOS)
+        w, h = orig_img.size
 
     session = get_bg_session()
     input_name = session.get_inputs()[0].name
@@ -297,6 +312,7 @@ def remove_background_bytes(data: bytes, bg_color: Optional[str] = None) -> dict
     # Preprocess image to U2-Net 320x320 normalized RGB NCHW float32 tensor
     rgb = orig_img.convert("RGB").resize((320, 320), Image.Resampling.BILINEAR)
     arr = np.asarray(rgb, dtype=np.float32) / 255.0
+    rgb.close()
     max_val = float(arr.max())
     if max_val > 0:
         arr = arr / max_val
@@ -318,6 +334,7 @@ def remove_background_bytes(data: bytes, bg_color: Optional[str] = None) -> dict
     )
 
     result_rgba = orig_img.copy()
+    orig_img.close()
     result_rgba.putalpha(mask_img)
 
     if bg_color:
@@ -326,13 +343,20 @@ def remove_background_bytes(data: bytes, bg_color: Optional[str] = None) -> dict
         b_c = int(bg_color[5:7], 16)
         canvas = Image.new("RGBA", (w, h), (r_c, g_c, b_c, 255))
         canvas.paste(result_rgba, (0, 0), mask_img)
+        result_rgba.close()
         result_rgba = canvas
 
     out_buf = io.BytesIO()
     result_rgba.save(out_buf, format="PNG")
+    out_bytes = out_buf.getvalue()
+    out_buf.close()
+    result_rgba.close()
+    mask_img.close()
+    del tensor, arr, outputs, pred, norm
+    gc.collect()
 
     return {
-        "bytes": out_buf.getvalue(),
+        "bytes": out_bytes,
         "width": w,
         "height": h,
         "has_alpha": True,

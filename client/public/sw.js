@@ -1,4 +1,4 @@
-const CACHE_NAME = 'alp-tools-static-v2';
+const CACHE_NAME = 'alp-tools-static-v3';
 const STATIC_ASSETS = [
   '/',
   '/manifest.webmanifest',
@@ -32,7 +32,9 @@ self.addEventListener('fetch', (event) => {
     event.request.method !== 'GET' ||
     url.origin !== self.location.origin ||
     url.pathname.startsWith('/api/') ||
+    url.pathname.startsWith('/auth/') ||
     url.pathname.startsWith('/dashboard') ||
+    url.pathname.startsWith('/business') ||
     url.pathname.startsWith('/admin')
   ) {
     return;

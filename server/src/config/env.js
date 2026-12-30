@@ -33,6 +33,9 @@ const EnvSchema = z.object({
   GOOGLE_CLIENT_ID: z.string().optional().default(''),
   GOOGLE_CLIENT_SECRET: z.string().optional().default(''),
   GOOGLE_CALLBACK_URL: optionalUrl.optional().default(''),
+  EMAIL_PROVIDER: z.enum(['auto', 'smtp', 'brevo', 'resend']).default('auto'),
+  BREVO_API_KEY: z.string().optional().default(''),
+  RESEND_API_KEY: z.string().optional().default(''),
   SMTP_HOST: z.string().optional().default(''),
   SMTP_PORT: z.coerce.number().int().positive().default(587),
   SMTP_USER: z.string().optional().default(''),
@@ -45,7 +48,7 @@ const EnvSchema = z.object({
   RAZORPAY_WEBHOOK_SECRET: z.string().optional().default(''),
   DOCUMENT_WORKER_URL: optionalUrl.optional().default(''),
   WORKER_SHARED_SECRET: z.string().optional().default(''),
-  WORKER_TIMEOUT_MS: z.coerce.number().int().positive().default(45000),
+  WORKER_TIMEOUT_MS: z.coerce.number().int().positive().default(65000),
   CLOUDINARY_CLOUD_NAME: z.string().optional().default(''),
   CLOUDINARY_API_KEY: z.string().optional().default(''),
   CLOUDINARY_API_SECRET: z.string().optional().default(''),
@@ -54,7 +57,7 @@ const EnvSchema = z.object({
   LOG_LEVEL: z
     .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
     .default('info'),
-  MAX_UPLOAD_SIZE_MB: z.coerce.number().positive().default(50),
+  MAX_UPLOAD_SIZE_MB: z.coerce.number().positive().default(5),
   FILE_RETENTION_MINUTES: z.coerce.number().positive().default(30),
 });
 
@@ -102,6 +105,13 @@ export const env = {
     data.GOOGLE_CLIENT_ID && data.GOOGLE_CLIENT_SECRET && data.GOOGLE_CALLBACK_URL
   ),
   isSmtpConfigured: Boolean(data.SMTP_HOST && data.SMTP_USER && data.SMTP_PASS),
+  isBrevoConfigured: Boolean(data.BREVO_API_KEY),
+  isResendConfigured: Boolean(data.RESEND_API_KEY),
+  isEmailConfigured: Boolean(
+    data.BREVO_API_KEY ||
+      data.RESEND_API_KEY ||
+      (data.SMTP_HOST && data.SMTP_USER && data.SMTP_PASS)
+  ),
   isGeminiConfigured: Boolean(data.GEMINI_API_KEY),
   isRazorpayConfigured: Boolean(data.RAZORPAY_KEY_ID && data.RAZORPAY_KEY_SECRET),
   isWorkerConfigured: Boolean(data.DOCUMENT_WORKER_URL && data.WORKER_SHARED_SECRET),

@@ -32,7 +32,7 @@ describe('Phase 3 Auth & Dashboard Frontend', () => {
     ).toBeInTheDocument();
   });
 
-  it('renders /dashboard overview when user is authenticated', () => {
+  it('renders /dashboard overview when user is authenticated', async () => {
     useAuthStore.getState().setSession({
       user: {
         id: 'u1',
@@ -46,7 +46,7 @@ describe('Phase 3 Auth & Dashboard Frontend', () => {
     });
 
     renderAt('/dashboard');
-    expect(screen.getByRole('heading', { name: /Welcome, Awadh Lal/i })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /Welcome, Awadh Lal/i })).toBeInTheDocument();
   });
 
   it('renders /register form with password visibility, strength meter, Google status, and terms', () => {

@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import request from 'supertest';
 import { createApp } from '../src/app.js';
+import { env } from '../src/config/env.js';
 import {
   hashPassword,
   verifyPassword,
@@ -9,7 +10,9 @@ import {
   generateOpaqueToken,
   hashOpaqueToken,
   generatePkcePair,
+  getRefreshCookieOptions,
 } from '../src/services/token.service.js';
+import { resolveEmailProvider, sendTransactionalEmail } from '../src/services/email.service.js';
 import { User } from '../src/models/User.js';
 import { Session } from '../src/models/Session.js';
 import { ToolUsage } from '../src/models/ToolUsage.js';
@@ -139,5 +142,65 @@ describe('Authorization, Token Reuse Detection & Resource Ownership', () => {
     );
 
     expect(status).toHaveBeenCalledWith(401);
+  });
+
+  it('derives cross-site Secure SameSite=None cookie options when APP_URL and API_URL differ in HTTPS', () => {
+    const prevCross = env.isCrossSiteHttps;
+    const prevNode = env.NODE_ENV;
+    try {
+      env.isCrossSiteHttps = false;
+      env.NODE_ENV = 'development';
+      expect(getRefreshCookieOptions()).toMatchObject({
+        httpOnly: true,
+        secure: false,
+        sameSite: 'lax',
+        path: '/api/v1/auth',
+      });
+
+      env.isCrossSiteHttps = true;
+      env.NODE_ENV = 'production';
+      expect(getRefreshCookieOptions()).toMatchObject({
+        httpOnly: true,
+        secure: true,
+        sameSite: 'none',
+        path: '/api/v1/auth',
+      });
+    } finally {
+      env.isCrossSiteHttps = prevCross;
+      env.NODE_ENV = prevNode;
+    }
+  });
+
+  it('routes transactional email over HTTPS Brevo API when configured', async () => {
+    const prevProvider = env.EMAIL_PROVIDER;
+    const prevBrevo = env.isBrevoConfigured;
+    const prevKey = env.BREVO_API_KEY;
+    const prevFetch = globalThis.fetch;
+    try {
+      env.EMAIL_PROVIDER = 'auto';
+      env.isBrevoConfigured = true;
+      env.BREVO_API_KEY = 'xkeysib-test';
+      expect(resolveEmailProvider()).toBe('brevo');
+
+      const fetchMock = vi.fn().mockResolvedValue({ ok: true, text: async () => '' });
+      globalThis.fetch = fetchMock;
+
+      const out = await sendTransactionalEmail({
+        to: 'user@example.com',
+        subject: 'Verify email',
+        text: 'Hello',
+        html: '<p>Hello</p>',
+      });
+      expect(out).toEqual({ delivered: true, provider: 'brevo' });
+      expect(fetchMock).toHaveBeenCalledWith(
+        'https://api.brevo.com/v3/smtp/email',
+        expect.objectContaining({ method: 'POST' })
+      );
+    } finally {
+      globalThis.fetch = prevFetch;
+      env.EMAIL_PROVIDER = prevProvider;
+      env.isBrevoConfigured = prevBrevo;
+      env.BREVO_API_KEY = prevKey;
+    }
   });
 });

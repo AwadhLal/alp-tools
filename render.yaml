@@ -2,7 +2,7 @@ services:
   - type: web
     name: alp-tools-api
     runtime: node
-    plan: starter
+    plan: free
     buildCommand: npm ci --omit=dev --workspace=server --workspace=packages/shared
     startCommand: npm run start --workspace=server
     healthCheckPath: /api/v1/health
@@ -29,6 +29,8 @@ services:
         sync: false
       - key: WORKER_SHARED_SECRET
         sync: false
+      - key: WORKER_TIMEOUT_MS
+        value: 65000
       - key: GEMINI_API_KEY
         sync: false
       - key: GEMINI_MODEL
@@ -38,6 +40,12 @@ services:
       - key: GOOGLE_CLIENT_SECRET
         sync: false
       - key: GOOGLE_CALLBACK_URL
+        sync: false
+      - key: EMAIL_PROVIDER
+        value: auto
+      - key: BREVO_API_KEY
+        sync: false
+      - key: RESEND_API_KEY
         sync: false
       - key: SMTP_HOST
         value: smtp.gmail.com
@@ -66,4 +74,27 @@ services:
       - key: SENTRY_DSN
         sync: false
       - key: MAX_UPLOAD_SIZE_MB
-        value: 50
+        value: 5
+
+  - type: web
+    name: alp-tools-worker
+    runtime: docker
+    plan: free
+    dockerfilePath: ./workers/document-processor/Dockerfile
+    dockerContext: ./workers/document-processor
+    healthCheckPath: /health
+    envVars:
+      - key: WORKER_SHARED_SECRET
+        sync: false
+      - key: WORKER_MAX_FILE_MB
+        value: 5
+      - key: WORKER_MAX_CONCURRENT_JOBS
+        value: 2
+      - key: WORKER_MAX_QUEUED_JOBS
+        value: 2
+      - key: WORKER_JOB_TIMEOUT_SEC
+        value: 55
+      - key: WORKER_MAX_IMAGE_DIM
+        value: 3072
+      - key: ENABLE_GS_COMPRESSION
+        value: "false"

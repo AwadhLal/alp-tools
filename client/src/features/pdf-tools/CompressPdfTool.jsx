@@ -2,11 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { AlertTriangle, Download, Loader2, RotateCcw, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { FileDropzone } from '@/components/tools/FileDropzone';
+import { postWorkerForm } from '@/services/workerClient';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { downloadBlob, formatBytes } from '@/utils/fileHelpers';
-
-const API_BASE = import.meta.env.VITE_API_URL || '/api/v1';
 
 const PRESETS = [
   { id: 'low', label: 'Low Compression', desc: 'Preserves highest image clarity (85% quality).' },
@@ -47,21 +46,14 @@ export default function CompressPdfTool({ tool }) {
       form.append('file', file);
       form.append('level', level);
 
-      const res = await fetch(`${API_BASE}/processing/pdf/compress`, {
-        method: 'POST',
-        body: form,
-        credentials: 'include',
+      const { blob, headers } = await postWorkerForm('/processing/pdf/compress', form, {
         signal: controller.signal,
+        onSlowStart: () =>
+          toast.info('Waking up processing server on free hosting — this may take up to a minute.'),
       });
 
-      if (!res.ok) {
-        const errJson = await res.json().catch(() => null);
-        throw new Error(errJson?.message || `Compression failed (${res.status})`);
-      }
-
-      const blob = await res.blob();
-      const origSize = Number(res.headers.get('X-Original-Size') || file.size);
-      const procSize = Number(res.headers.get('X-Processed-Size') || blob.size);
+      const origSize = Number(headers.get('X-Original-Size') || file.size);
+      const procSize = Number(headers.get('X-Processed-Size') || blob.size);
       const savedPct = origSize > 0 ? Number((((origSize - procSize) / origSize) * 100).toFixed(1)) : 0;
 
       setResult({
@@ -71,7 +63,7 @@ export default function CompressPdfTool({ tool }) {
         origSize,
         procSize,
         savedPct,
-        engine: res.headers.get('X-Engine') || 'worker',
+        engine: headers.get('X-Engine') || 'worker',
       });
       toast.success('PDF compression finished.');
     } catch (err) {

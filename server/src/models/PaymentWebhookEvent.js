@@ -16,6 +16,7 @@ const paymentWebhookEventSchema = new mongoose.Schema(
 );
 
 paymentWebhookEventSchema.index({ provider: 1, eventId: 1 }, { unique: true });
+paymentWebhookEventSchema.index({ processedAt: 1 }, { expireAfterSeconds: 180 * 24 * 60 * 60 });
 
 export const PaymentWebhookEvent = mongoose.model(
   'PaymentWebhookEvent',

@@ -86,7 +86,7 @@ describe('Remaining Active Tools Functional Verification', () => {
           id: 'image-to-text',
           name: 'Image to Text',
           acceptedFormats: ['image/png', 'image/jpeg', 'image/webp'],
-          maxFileSizeMB: 15,
+          maxFileSizeMB: 5,
         }}
       />
     );
@@ -101,11 +101,11 @@ describe('Remaining Active Tools Functional Verification', () => {
   it('renders CompressPdfTool, ProtectPdfTool, UnlockPdfTool, and BackgroundRemoverTool controls', () => {
     render(
       <div>
-        <CompressPdfTool tool={{ acceptedFormats: ['application/pdf'], maxFileSizeMB: 50 }} />
-        <ProtectPdfTool tool={{ acceptedFormats: ['application/pdf'], maxFileSizeMB: 50 }} />
-        <UnlockPdfTool tool={{ acceptedFormats: ['application/pdf'], maxFileSizeMB: 50 }} />
+        <CompressPdfTool tool={{ acceptedFormats: ['application/pdf'], maxFileSizeMB: 5 }} />
+        <ProtectPdfTool tool={{ acceptedFormats: ['application/pdf'], maxFileSizeMB: 5 }} />
+        <UnlockPdfTool tool={{ acceptedFormats: ['application/pdf'], maxFileSizeMB: 5 }} />
         <BackgroundRemoverTool
-          tool={{ acceptedFormats: ['image/png', 'image/jpeg', 'image/webp'], maxFileSizeMB: 20 }}
+          tool={{ acceptedFormats: ['image/png', 'image/jpeg', 'image/webp'], maxFileSizeMB: 5 }}
         />
       </div>
     );

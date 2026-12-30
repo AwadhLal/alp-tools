@@ -28,5 +28,7 @@ const toolUsageSchema = new mongoose.Schema(
 );
 
 toolUsageSchema.index({ userId: 1, createdAt: -1 });
+// Automatically expire usage logs after 90 days to preserve MongoDB Atlas M0 512 MB storage
+toolUsageSchema.index({ createdAt: 1 }, { expireAfterSeconds: 90 * 24 * 60 * 60 });
 
 export const ToolUsage = mongoose.model('ToolUsage', toolUsageSchema);

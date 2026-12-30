@@ -27,7 +27,7 @@ const processingLimiter = rateLimit({
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: {
-    fileSize: Math.max(env.MAX_UPLOAD_SIZE_MB, 50) * 1024 * 1024,
+    fileSize: env.MAX_UPLOAD_SIZE_MB * 1024 * 1024,
     files: 1,
   },
 });

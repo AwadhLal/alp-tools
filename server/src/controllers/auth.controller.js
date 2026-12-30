@@ -5,8 +5,11 @@ import { Session } from '../models/Session.js';
 import { VerificationToken } from '../models/VerificationToken.js';
 import { sendTransactionalEmail } from '../services/email.service.js';
 import {
+  REFRESH_COOKIE_NAME,
+  REFRESH_TTL_MS,
   generateOpaqueToken,
   generatePkcePair,
+  getRefreshCookieOptions,
   hashOpaqueToken,
   hashPassword,
   signAccessToken,
@@ -15,18 +18,7 @@ import {
 } from '../services/token.service.js';
 import { sendError, sendSuccess } from '../utils/apiResponse.js';
 
-const REFRESH_COOKIE_NAME = 'alp_refresh_token';
 const OAUTH_COOKIE_NAME = 'alp_oauth_state';
-const REFRESH_TTL_MS = 7 * 24 * 60 * 60 * 1000;
-
-function getRefreshCookieOptions() {
-  return {
-    httpOnly: true,
-    secure: env.NODE_ENV === 'production' || env.isCrossSiteHttps,
-    sameSite: env.isCrossSiteHttps ? 'none' : 'lax',
-    path: '/api/v1/auth',
-  };
-}
 
 function setRefreshCookie(res, rawToken) {
   res.cookie(REFRESH_COOKIE_NAME, rawToken, {

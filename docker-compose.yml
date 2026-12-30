@@ -6,7 +6,7 @@ services:
     environment:
       WORKER_HOST: 0.0.0.0
       WORKER_PORT: 8001
-      WORKER_MAX_FILE_MB: ${MAX_UPLOAD_SIZE_MB:-50}
+      WORKER_MAX_FILE_MB: ${MAX_UPLOAD_SIZE_MB:-5}
       WORKER_MAX_CONCURRENT_JOBS: 4
       WORKER_JOB_TIMEOUT_SEC: 45
       ENABLE_GS_COMPRESSION: "false"
@@ -54,7 +54,7 @@ services:
       RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-}
       RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-}
       RAZORPAY_WEBHOOK_SECRET: ${RAZORPAY_WEBHOOK_SECRET:-}
-      MAX_UPLOAD_SIZE_MB: ${MAX_UPLOAD_SIZE_MB:-50}
+      MAX_UPLOAD_SIZE_MB: ${MAX_UPLOAD_SIZE_MB:-5}
     depends_on:
       pdf-worker:
         condition: service_healthy

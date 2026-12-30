@@ -33,14 +33,14 @@ describe('Phase 4 Admin RBAC & SEO', () => {
     expect(screen.getByRole('heading', { name: /Access Forbidden/i })).toBeInTheDocument();
   });
 
-  it('renders /admin console for ADMIN role and sets noindex meta', () => {
+  it('renders /admin console for ADMIN role and sets noindex meta', async () => {
     useAuthStore.getState().setSession({
       user: { id: 'a1', name: 'Admin User', role: 'ADMIN' },
       accessToken: 'tok',
     });
     renderAt('/admin');
-    expect(screen.getByText(/Admin Console/i)).toBeInTheDocument();
-    expect(screen.getByText(/Mandatory Administrator MFA Required/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Admin Console/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Mandatory Administrator MFA Required/i)).toBeInTheDocument();
     const robots = document.querySelector('meta[name="robots"]');
     expect(robots?.getAttribute('content')).toBe('noindex, nofollow');
   });

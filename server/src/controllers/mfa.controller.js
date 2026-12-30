@@ -1,5 +1,4 @@
 import crypto from 'node:crypto';
-import { env } from '../config/env.js';
 import { User } from '../models/User.js';
 import { Session } from '../models/Session.js';
 import { recordAuditLog } from '../services/audit.service.js';
@@ -13,16 +12,16 @@ import {
   verifyTotpCode,
 } from '../services/mfa.service.js';
 import {
+  REFRESH_COOKIE_NAME,
+  REFRESH_TTL_MS,
   generateOpaqueToken,
+  getRefreshCookieOptions,
   hashOpaqueToken,
   signAccessToken,
   verifyAccessToken,
   verifyPassword,
 } from '../services/token.service.js';
 import { sendError, sendSuccess } from '../utils/apiResponse.js';
-
-const REFRESH_COOKIE_NAME = 'alp_refresh_token';
-const REFRESH_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 export async function enrollMfa(req, res, next) {
   try {
@@ -180,10 +179,7 @@ export async function verifyMfaLoginChallenge(req, res, next) {
     });
 
     res.cookie(REFRESH_COOKIE_NAME, rawRefresh, {
-      httpOnly: true,
-      secure: env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      path: '/api/v1/auth',
+      ...getRefreshCookieOptions(),
       maxAge: REFRESH_TTL_MS,
     });
 

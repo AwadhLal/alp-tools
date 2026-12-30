@@ -10,7 +10,10 @@ export async function connectDatabase() {
 
   try {
     await mongoose.connect(env.MONGODB_URI, {
-      serverSelectionTimeoutMS: 5000,
+      maxPoolSize: 10,
+      minPoolSize: 1,
+      serverSelectionTimeoutMS: 8000,
+      socketTimeoutMS: 20000,
     });
     logger.info('Connected to MongoDB');
     return true;

@@ -50,6 +50,18 @@ export function verifyAccessToken(token) {
   return jwt.verify(token, env.JWT_ACCESS_SECRET);
 }
 
+export const REFRESH_COOKIE_NAME = 'alp_refresh_token';
+export const REFRESH_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+
+export function getRefreshCookieOptions() {
+  return {
+    httpOnly: true,
+    secure: env.NODE_ENV === 'production' || env.isCrossSiteHttps,
+    sameSite: env.isCrossSiteHttps ? 'none' : 'lax',
+    path: '/api/v1/auth',
+  };
+}
+
 export function generatePkcePair() {
   const codeVerifier = crypto.randomBytes(32).toString('base64url');
   const codeChallenge = crypto

@@ -108,7 +108,7 @@ export async function getPublicIntegrationsStatus(_req, res, next) {
           ai: env.isGeminiConfigured ? 'configured' : 'disabled',
           payments: env.isRazorpayConfigured ? 'configured' : 'disabled',
           oauth: env.isGoogleOAuthConfigured ? 'configured' : 'disabled',
-          email: env.isSmtpConfigured ? 'configured' : 'disabled',
+          email: env.isEmailConfigured ? 'configured' : 'disabled',
           documentWorker: subsystems.documentWorker === 'healthy' ? 'operational' : 'disabled',
         },
         subsystems,

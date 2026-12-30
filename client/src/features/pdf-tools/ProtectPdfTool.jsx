@@ -2,12 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { Download, Eye, EyeOff, Loader2, Lock, RotateCcw, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { FileDropzone } from '@/components/tools/FileDropzone';
+import { postWorkerForm } from '@/services/workerClient';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { downloadBlob, formatBytes } from '@/utils/fileHelpers';
-
-const API_BASE = import.meta.env.VITE_API_URL || '/api/v1';
 
 export default function ProtectPdfTool({ tool }) {
   const [files, setFiles] = useState([]);
@@ -48,19 +47,11 @@ export default function ProtectPdfTool({ tool }) {
       form.append('file', files[0]);
       form.append('password', password);
 
-      const res = await fetch(`${API_BASE}/processing/pdf/protect`, {
-        method: 'POST',
-        body: form,
-        credentials: 'include',
+      const { blob } = await postWorkerForm('/processing/pdf/protect', form, {
         signal: controller.signal,
+        onSlowStart: () =>
+          toast.info('Waking up processing server on free hosting — this may take up to a minute.'),
       });
-
-      if (!res.ok) {
-        const errJson = await res.json().catch(() => null);
-        throw new Error(errJson?.message || `Encryption failed (${res.status})`);
-      }
-
-      const blob = await res.blob();
       setResult({
         blob,
         url: URL.createObjectURL(blob),
