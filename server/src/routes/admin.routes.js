@@ -7,6 +7,8 @@ import {
   updateUserStatus,
   updateUserRole,
   listAdminTools,
+  updateAdminToolStatus,
+  getAdminAiUsage,
   listAdminCategories,
   listFeedback,
   updateFeedbackStatus,
@@ -73,6 +75,10 @@ const adUpdateSchema = z.object({
   isActive: z.boolean().optional(),
 });
 
+const toolStatusSchema = z.object({
+  status: z.enum(['active', 'disabled', 'maintenance']),
+});
+
 router.use(requireDb, requireAuth, requireRole('ADMIN', 'SUPER_ADMIN'), requireAdminMfa);
 
 router.get('/overview', getOverview);
@@ -88,6 +94,8 @@ router.patch(
 );
 
 router.get('/tools', listAdminTools);
+router.patch('/tools/:id/status', validateBody(toolStatusSchema), updateAdminToolStatus);
+router.get('/ai-usage', getAdminAiUsage);
 router.get('/categories', listAdminCategories);
 
 router.get('/feedback', listFeedback);

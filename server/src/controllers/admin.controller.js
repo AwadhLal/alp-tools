@@ -1,9 +1,12 @@
 import { TOOL_CATEGORIES, TOOL_REGISTRY } from '@alp-tools/shared';
 import { env } from '../config/env.js';
 import { isDatabaseReady } from '../config/db.js';
+import { SUBSCRIPTION_PLANS } from '../constants/plans.js';
+import { getUtcDayBounds } from '../services/aiQuota.service.js';
 import { collectIntegrationDiagnostics } from '../services/integrationHealth.service.js';
 import { User } from '../models/User.js';
 import { ToolUsage } from '../models/ToolUsage.js';
+import { UsageQuota } from '../models/UsageQuota.js';
 import { Feedback } from '../models/Feedback.js';
 import { ContactMessage } from '../models/ContactMessage.js';
 import { BlogPost } from '../models/BlogPost.js';
@@ -186,11 +189,111 @@ export async function updateUserRole(req, res, next) {
   }
 }
 
-export function listAdminTools(_req, res) {
-  return sendSuccess(res, {
-    message: 'Registry tools fetched',
-    data: { tools: TOOL_REGISTRY },
-  });
+export async function listAdminTools(_req, res, next) {
+  try {
+    const setting = isDatabaseReady()
+      ? await SiteSetting.findOne({ key: 'toolStatusOverrides' })
+      : null;
+    const overrides =
+      setting?.value && typeof setting.value === 'object' ? setting.value : {};
+
+    const tools = TOOL_REGISTRY.map((t) => ({
+      ...t,
+      status: overrides[t.id] || t.status,
+    }));
+
+    return sendSuccess(res, {
+      message: 'Registry tools fetched',
+      data: { tools },
+    });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+export async function updateAdminToolStatus(req, res, next) {
+  try {
+    const tool = TOOL_REGISTRY.find((t) => t.id === req.params.id);
+    if (!tool) {
+      return sendError(res, { statusCode: 404, message: 'Tool not found', code: 'NOT_FOUND' });
+    }
+
+    const { status } = req.validatedBody;
+    if (tool.category === 'ai' && status === 'active' && !env.isGeminiConfigured) {
+      return sendError(res, {
+        statusCode: 400,
+        message: 'Cannot activate AI tools until GEMINI_API_KEY is configured on the server.',
+        code: 'AI_NOT_CONFIGURED',
+      });
+    }
+
+    const setting = await SiteSetting.findOne({ key: 'toolStatusOverrides' });
+    const nextOverrides = {
+      ...(setting?.value && typeof setting.value === 'object' ? setting.value : {}),
+      [tool.id]: status,
+    };
+
+    await SiteSetting.findOneAndUpdate(
+      { key: 'toolStatusOverrides' },
+      { $set: { key: 'toolStatusOverrides', value: nextOverrides, updatedBy: req.user._id } },
+      { upsert: true, new: true }
+    );
+
+    await recordAuditLog({
+      actorId: req.user._id,
+      action: 'TOOL_STATUS_UPDATED',
+      resourceType: 'Tool',
+      resourceId: tool.id,
+      safeMetadata: { status },
+    });
+
+    return sendSuccess(res, {
+      message: 'Tool status updated',
+      data: { tool: { ...tool, status } },
+    });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+export async function getAdminAiUsage(_req, res, next) {
+  try {
+    const { periodStart, periodEnd } = getUtcDayBounds();
+    const rows = await UsageQuota.find({ periodStart }).lean();
+
+    const totalDailyRequests = rows
+      .filter((r) => r.toolId === 'ai_daily_total')
+      .reduce((acc, r) => acc + (r.usageCount || 0), 0);
+
+    const byToolMap = {};
+    let totalDailyTokens = 0;
+    for (const row of rows) {
+      if (row.toolId !== 'ai_daily_total') {
+        totalDailyTokens += row.tokenUsage || 0;
+        byToolMap[row.toolId] = (byToolMap[row.toolId] || 0) + (row.usageCount || 0);
+      }
+    }
+
+    return sendSuccess(res, {
+      message: 'Admin AI usage fetched',
+      data: {
+        configured: env.isGeminiConfigured,
+        model: env.GEMINI_MODEL,
+        periodStart,
+        periodEnd,
+        totalDailyRequests,
+        totalDailyTokens,
+        byTool: Object.entries(byToolMap).map(([toolId, count]) => ({ toolId, count })),
+        planLimits: SUBSCRIPTION_PLANS.map((p) => ({
+          plan: p.id,
+          name: p.name,
+          dailyAiLimit: p.dailyAiLimit,
+        })),
+      },
+    });
+  } catch (err) {
+    return next(err);
+  }
 }
 
 export function listAdminCategories(_req, res) {

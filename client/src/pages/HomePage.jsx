@@ -37,14 +37,16 @@ const POPULAR_SHORTCUTS = [
   { label: 'QR Code', to: '/tools/utility/qr-code-generator' },
 ];
 
+const ACTIVE_TOOLS_COUNT = getActiveTools().length;
+
 const FAQS = [
   {
     q: 'Are the core tools on ALP Tools free to use?',
-    a: 'Yes. All 44 active client-side and standard utility tools are free to use without a subscription.',
+    a: `Yes. All ${ACTIVE_TOOLS_COUNT} active client-side and standard utility tools are free to use without a paid subscription.`,
   },
   {
     q: 'Do I need to create an account?',
-    a: 'No registration is required for browser-side tools. An account is only needed to save favorites, track history, sync Business Workspace records, or use paid plans.',
+    a: 'No registration is required for browser-side tools. An account is needed to save favorites, track history, sync Business Workspace records, run AI tools, or manage plans.',
   },
   {
     q: 'How does file privacy work?',
@@ -55,12 +57,12 @@ const FAQS = [
     a: 'Each tool displays its accepted MIME formats (such as PDF, JPEG, PNG, and WebP) and per-file size limits directly on the tool page.',
   },
   {
-    q: 'Why are some tools not listed as active yet?',
-    a: 'Tools that require specialized server-side document engines or third-party AI assistant services remain temporarily unavailable until those backend services are activated.',
+    q: 'How do AI and advanced document tools handle privacy and limits?',
+    a: 'AI assistant tools require an authenticated session and enforce daily request quotas, while advanced PDF and background-removal tools run inside isolated processing workers with automatic temporary file cleanup.',
   },
   {
     q: 'What subscription plans are available?',
-    a: 'ALP Tools defines Free (₹0), Pro (₹99/month), and Business (₹299/month) plans. All 44 active tools are usable on the Free tier today, while online paid checkout remains paused pending billing policy and payment gateway activation.',
+    a: `ALP Tools defines Free (₹0), Pro (₹99/month), and Business (₹299/month) plans. All ${ACTIVE_TOOLS_COUNT} active tools are accessible within Free tier limits today, while online paid checkout remains paused until billing policy approval and webhook setup are finalized.`,
   },
   {
     q: 'How can I report a bug or request support?',

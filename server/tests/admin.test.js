@@ -4,7 +4,12 @@ import { createApp } from '../src/app.js';
 import { requireRole } from '../src/middlewares/auth.js';
 import { User } from '../src/models/User.js';
 import { AuditLog } from '../src/models/AuditLog.js';
-import { updateUserRole, updateUserStatus } from '../src/controllers/admin.controller.js';
+import { SiteSetting } from '../src/models/SiteSetting.js';
+import {
+  updateAdminToolStatus,
+  updateUserRole,
+  updateUserStatus,
+} from '../src/controllers/admin.controller.js';
 
 const app = createApp();
 
@@ -73,6 +78,36 @@ describe('Admin RBAC & Last Super-Admin Guard', () => {
         action: 'USER_STATUS_UPDATED',
         resourceType: 'User',
         resourceId: 'u-2',
+      })
+    );
+    expect(status).toHaveBeenCalledWith(200);
+  });
+
+  it('prevents activating AI tools without GEMINI_API_KEY and updates non-AI tool overrides with audit log', async () => {
+    const json = vi.fn();
+    const status = vi.fn(() => ({ json }));
+
+    await updateAdminToolStatus(
+      { params: { id: 'ai-resume-analyzer' }, user: { _id: 'a1' }, validatedBody: { status: 'active' } },
+      { status },
+      vi.fn()
+    );
+    expect(status).toHaveBeenCalledWith(400);
+
+    vi.spyOn(SiteSetting, 'findOne').mockResolvedValue(null);
+    const updateSpy = vi.spyOn(SiteSetting, 'findOneAndUpdate').mockResolvedValue({});
+    const auditSpy = vi.spyOn(AuditLog, 'create').mockResolvedValue({});
+
+    await updateAdminToolStatus(
+      { params: { id: 'merge-pdf' }, user: { _id: 'a1' }, validatedBody: { status: 'maintenance' } },
+      { status },
+      vi.fn()
+    );
+    expect(updateSpy).toHaveBeenCalled();
+    expect(auditSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        action: 'TOOL_STATUS_UPDATED',
+        resourceId: 'merge-pdf',
       })
     );
     expect(status).toHaveBeenCalledWith(200);

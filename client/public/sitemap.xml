@@ -276,4 +276,36 @@
     <loc>https://alptools.example.com/tools/business/udhaar-manager</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
+  <url>
+    <loc>https://alptools.example.com/tools/ai/ai-resume-analyzer</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://alptools.example.com/tools/ai/ai-email-writer</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://alptools.example.com/tools/ai/ai-text-summarizer</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://alptools.example.com/tools/ai/ai-grammar-checker</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://alptools.example.com/tools/ai/ai-application-writer</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://alptools.example.com/tools/ai/ai-interview-assistant</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://alptools.example.com/tools/ai/ai-translator</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://alptools.example.com/tools/ai/ai-document-assistant</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
 </urlset>

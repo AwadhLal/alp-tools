@@ -610,6 +610,13 @@ export async function googleAuthCallback(req, res) {
       return res.redirect(`${env.APP_URL}/login?error=account_inactive`);
     }
 
+    if (user.mfaEnabled) {
+      const mfaChallengeToken = signMfaChallengeToken(user);
+      return res.redirect(
+        `${env.APP_URL}/login?mfaChallenge=${encodeURIComponent(mfaChallengeToken)}`
+      );
+    }
+
     await createSessionForUser(user, req, res);
     return res.redirect(`${env.APP_URL}/auth/callback`);
   } catch {

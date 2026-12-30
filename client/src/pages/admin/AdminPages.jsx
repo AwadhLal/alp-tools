@@ -58,6 +58,24 @@ export function AdminOverviewPage() {
           </CardHeader>
         </Card>
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">Top Used Tools</CardTitle>
+        </CardHeader>
+        <CardContent className="divide-y text-sm">
+          {(stats?.topTools || []).length === 0 ? (
+            <p className="py-4 text-muted-foreground">No tool usage recorded yet.</p>
+          ) : (
+            stats.topTools.map((t) => (
+              <div key={t.toolId} className="flex justify-between py-2">
+                <span className="font-medium">{t.toolId}</span>
+                <Badge variant="muted">{t.count} run(s)</Badge>
+              </div>
+            ))
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }
@@ -67,11 +85,45 @@ export function AdminAnalyticsPage() {
     queryKey: ['admin-analytics'],
     queryFn: () => apiRequest('/admin/analytics'),
   });
+  const { data: aiData } = useQuery({
+    queryKey: ['admin-ai-usage'],
+    queryFn: () => apiRequest('/admin/ai-usage'),
+  });
   const events = data?.data?.toolEvents || [];
+  const ai = aiData?.data;
 
   return (
-    <div className="space-y-4">
-      <h1 className="text-2xl font-bold tracking-tight">Real Usage Analytics</h1>
+    <div className="space-y-6">
+      <h1 className="text-2xl font-bold tracking-tight">Real Usage Analytics &amp; AI Quotas</h1>
+      {ai && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg">AI Usage &amp; Plan Daily Quotas</CardTitle>
+            <CardDescription>
+              Provider: {ai.configured ? 'Configured' : 'Not configured'} • Model: {ai.model}
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4 text-sm">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="rounded border p-3">
+                <p className="text-xs text-muted-foreground">Requests Today (UTC)</p>
+                <p className="text-xl font-semibold">{ai.totalDailyRequests ?? 0}</p>
+              </div>
+              <div className="rounded border p-3">
+                <p className="text-xs text-muted-foreground">Tokens Today (UTC)</p>
+                <p className="text-xl font-semibold">{ai.totalDailyTokens ?? 0}</p>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {(ai.planLimits || []).map((p) => (
+                <Badge key={p.plan} variant="outline">
+                  {p.name}: {p.dailyAiLimit}/day
+                </Badge>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
       {isLoading ? (
         <p className="text-sm text-muted-foreground">Loading analytics...</p>
       ) : events.length > 0 ? (
@@ -181,26 +233,64 @@ export function AdminUsersPage() {
 }
 
 export function AdminToolsPage() {
+  const queryClient = useQueryClient();
+  const [filter, setFilter] = useState('');
   const { data } = useQuery({
     queryKey: ['admin-tools'],
     queryFn: () => apiRequest('/admin/tools'),
   });
-  const tools = data?.data?.tools || [];
+  const tools = (data?.data?.tools || []).filter(
+    (t) =>
+      !filter ||
+      t.name.toLowerCase().includes(filter.toLowerCase()) ||
+      t.category.toLowerCase().includes(filter.toLowerCase())
+  );
+
+  const handleStatusChange = async (toolId, status) => {
+    try {
+      await apiRequest(`/admin/tools/${toolId}/status`, {
+        method: 'PATCH',
+        body: { status },
+      });
+      queryClient.invalidateQueries({ queryKey: ['admin-tools'] });
+      toast.success(`Updated ${toolId} status to ${status}.`);
+    } catch (err) {
+      toast.error(err.message);
+    }
+  };
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold tracking-tight">Tool Registry ({tools.length})</h1>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold tracking-tight">Tool Registry ({tools.length})</h1>
+        <Input
+          value={filter}
+          onChange={(e) => setFilter(e.target.value)}
+          placeholder="Filter tools or category..."
+          aria-label="Filter tools"
+          className="max-w-xs"
+        />
+      </div>
       <Card>
         <CardContent className="pt-4 divide-y text-sm">
           {tools.map((t) => (
-            <div key={t.id} className="flex items-center justify-between py-2.5">
+            <div key={t.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 py-2.5">
               <div>
                 <p className="font-medium">{t.name}</p>
                 <p className="text-xs text-muted-foreground">
                   /{t.category}/{t.slug} • {t.processingMode}
                 </p>
               </div>
-              <Badge>{t.status}</Badge>
+              <select
+                aria-label={`Availability for ${t.name}`}
+                value={t.status}
+                onChange={(e) => handleStatusChange(t.id, e.target.value)}
+                className="h-8 rounded border border-input bg-background px-2 text-xs"
+              >
+                <option value="active">active</option>
+                <option value="disabled">disabled</option>
+                <option value="maintenance">maintenance</option>
+              </select>
             </div>
           ))}
         </CardContent>

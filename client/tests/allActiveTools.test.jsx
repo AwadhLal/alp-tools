@@ -10,23 +10,12 @@ import { TOOL_COMPONENT_MAP } from '@/registry/toolComponents';
 describe('Phase 9 Registry Integrity & All Active Tools Verification', () => {
   const activeTools = getActiveTools();
 
-  it('has 48 active tools and keeps all 8 key-gated AI tools disabled until configured', () => {
+  it('has all 56 tools active after live Gemini AI verification', () => {
     expect(TOOL_REGISTRY).toHaveLength(56);
-    expect(activeTools).toHaveLength(48);
+    expect(activeTools).toHaveLength(56);
 
     const disabledIds = TOOL_REGISTRY.filter((t) => t.status === 'disabled').map((t) => t.id);
-    expect(disabledIds).toEqual(
-      expect.arrayContaining([
-        'ai-resume-analyzer',
-        'ai-email-writer',
-        'ai-text-summarizer',
-        'ai-grammar-checker',
-        'ai-application-writer',
-        'ai-interview-assistant',
-        'ai-translator',
-        'ai-document-assistant',
-      ])
-    );
+    expect(disabledIds).toEqual([]);
   });
 
   it('every active tool passes Zod schema, has a valid category, and has a lazy component', () => {

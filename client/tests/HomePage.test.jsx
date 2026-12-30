@@ -50,7 +50,7 @@ describe('ALP Tools Phase 1 Frontend', () => {
     expect(homeContainer.textContent).not.toMatch(/Config required|GEMINI_API_KEY|MONGODB_URI/i);
 
     const { container: aiContainer } = renderAt('/tools/ai');
-    expect(aiContainer.textContent).toMatch(/Unavailable/i);
+    expect(aiContainer.textContent).toMatch(/AI Resume Analyzer/i);
     expect(aiContainer.textContent).not.toMatch(/Configuration required|GEMINI_API_KEY/i);
   });
 });

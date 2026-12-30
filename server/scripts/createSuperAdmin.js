@@ -1,6 +1,7 @@
 import readline from 'node:readline/promises';
 import { stdin as input, stdout as output } from 'node:process';
 import { connectDatabase, disconnectDatabase } from '../src/config/db.js';
+import { env } from '../src/config/env.js';
 import { User } from '../src/models/User.js';
 import { hashPassword } from '../src/services/token.service.js';
 
@@ -17,20 +18,22 @@ async function run() {
     const email = (await rl.question('Email: ')).trim().toLowerCase();
     const password = (await rl.question('Password (min 8 chars): ')).trim();
 
-    if (!name || !email || password.length < 8) {
-      console.error('Invalid input. Name, email, and password (min 8 chars) are required.');
+    if (!name || !email.includes('@') || password.length < 8) {
+      console.error('Invalid input. Valid name, email, and password (min 8 chars) are required.');
       process.exit(1);
     }
 
+    const passwordHash = await hashPassword(password);
     const existing = await User.findOne({ email });
     if (existing) {
+      existing.name = name;
+      existing.passwordHash = passwordHash;
       existing.role = 'SUPER_ADMIN';
       existing.emailVerified = true;
       existing.accountStatus = 'ACTIVE';
       await existing.save();
-      console.log(`Promoted existing user ${email} to SUPER_ADMIN.`);
+      console.log(`Promoted and updated existing user ${email} as SUPER_ADMIN.`);
     } else {
-      const passwordHash = await hashPassword(password);
       await User.create({
         name,
         email,
@@ -43,6 +46,11 @@ async function run() {
       });
       console.log(`Created SUPER_ADMIN account for ${email}.`);
     }
+
+    console.log('\nNext steps:');
+    console.log(`1. Sign in at: ${env.APP_URL}/login`);
+    console.log('2. Enroll in mandatory TOTP MFA at: /dashboard/security');
+    console.log('3. Open Admin Console at: /admin');
   } finally {
     rl.close();
     await disconnectDatabase();

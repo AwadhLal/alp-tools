@@ -42,3 +42,7 @@ server/uploads/
 __pycache__/
 .pytest_cache/
 workers/document-processor/.venv/
+
+
+# Internal project documentation
+docs/

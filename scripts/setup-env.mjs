@@ -89,7 +89,7 @@ async function main() {
     SMTP_PASS: existingServer.SMTP_PASS || '',
     SMTP_FROM: existingServer.SMTP_FROM || 'noreply@alptools.local',
     GEMINI_API_KEY: existingServer.GEMINI_API_KEY || '',
-    GEMINI_MODEL: existingServer.GEMINI_MODEL || 'gemini-2.5-flash',
+    GEMINI_MODEL: existingServer.GEMINI_MODEL || 'gemini-3.5-flash-lite',
     RAZORPAY_KEY_ID: existingServer.RAZORPAY_KEY_ID || '',
     RAZORPAY_KEY_SECRET: existingServer.RAZORPAY_KEY_SECRET || '',
     RAZORPAY_WEBHOOK_SECRET: existingServer.RAZORPAY_WEBHOOK_SECRET || '',

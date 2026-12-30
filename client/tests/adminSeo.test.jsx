@@ -40,6 +40,7 @@ describe('Phase 4 Admin RBAC & SEO', () => {
     });
     renderAt('/admin');
     expect(screen.getByText(/Admin Console/i)).toBeInTheDocument();
+    expect(screen.getByText(/Mandatory Administrator MFA Required/i)).toBeInTheDocument();
     const robots = document.querySelector('meta[name="robots"]');
     expect(robots?.getAttribute('content')).toBe('noindex, nofollow');
   });
