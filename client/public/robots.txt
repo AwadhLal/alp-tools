@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /business
+Disallow: /admin
+Disallow: /search
+Disallow: /auth
+Disallow: /login
+Disallow: /register
+
+Sitemap: https://alptools.example.com/sitemap.xml

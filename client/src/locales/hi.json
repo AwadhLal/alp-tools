@@ -1,0 +1,38 @@
+{
+  "brand": "ALP Tools",
+  "tagline": "एक प्लेटफ़ॉर्म। हर डिजिटल ज़रूरत।",
+  "heroDescription": "PDF, इमेज, दस्तावेज़, गणना, डेवलपमेंट, बिज़नेस और AI के लिए शक्तिशाली ऑनलाइन टूल्स — एक ही जगह पर।",
+  "nav": {
+    "home": "होम",
+    "tools": "सभी टूल्स",
+    "categories": "श्रेणियाँ",
+    "pricing": "प्लान्स",
+    "about": "परिचय",
+    "contact": "संपर्क",
+    "login": "लॉगिन",
+    "signup": "साइन अप",
+    "dashboard": "डैशबोर्ड",
+    "logout": "लॉगआउट",
+    "searchPlaceholder": "नाम या कीवर्ड से टूल खोजें..."
+  },
+  "home": {
+    "exploreTools": "टूल्स देखें",
+    "browseCategories": "श्रेणियाँ देखें",
+    "popularSearches": "लोकप्रिय",
+    "popularTools": "लोकप्रिय टूल्स",
+    "viewAll": "सभी देखें",
+    "allCategories": "सभी टूल श्रेणियाँ",
+    "recentlyUsed": "हाल ही में उपयोग किए गए टूल्स",
+    "featuredTools": "विशेष टूल्स",
+    "whyChoose": "ALP Tools क्यों चुनें",
+    "privacyTitle": "गोपनीयता और सुरक्षा प्रथम",
+    "howItWorks": "यह कैसे काम करता है",
+    "latestArticles": "नवीनतम उपयोगी लेख",
+    "faqTitle": "अक्सर पूछे जाने वाले प्रश्न",
+    "noActiveToolsYet": "इस अनुभाग में अभी कोई सक्रिय टूल उपलब्ध नहीं है।"
+  },
+  "footer": {
+    "rights": "सर्वाधिकार सुरक्षित।",
+    "founder": "संस्थापक: अवध लाल"
+  }
+}

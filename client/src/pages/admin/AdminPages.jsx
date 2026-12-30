@@ -1,0 +1,630 @@
+import { useEffect, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
+import { apiRequest } from '@/services/apiClient';
+import { useAuthStore } from '@/stores/authStore';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+
+export function AdminOverviewPage() {
+  const { data, isLoading } = useQuery({
+    queryKey: ['admin-overview'],
+    queryFn: () => apiRequest('/admin/overview'),
+  });
+  const stats = data?.data;
+
+  if (isLoading) return <p className="text-sm text-muted-foreground">Loading overview...</p>;
+
+  return (
+    <div className="space-y-6">
+      <h1 className="text-2xl font-bold tracking-tight">Admin Overview</h1>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <Card>
+          <CardHeader>
+            <CardDescription>Total Users</CardDescription>
+            <CardTitle className="text-2xl">{stats?.totalUsers ?? 0}</CardTitle>
+          </CardHeader>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardDescription>Active Users (30d)</CardDescription>
+            <CardTitle className="text-2xl">{stats?.activeUsers30d ?? 0}</CardTitle>
+          </CardHeader>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardDescription>Total Tool Runs</CardDescription>
+            <CardTitle className="text-2xl">{stats?.totalToolRuns ?? 0}</CardTitle>
+          </CardHeader>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardDescription>Active Tools</CardDescription>
+            <CardTitle className="text-2xl">{stats?.activeToolsCount ?? 0}</CardTitle>
+          </CardHeader>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardDescription>Pending Feedback</CardDescription>
+            <CardTitle className="text-2xl">{stats?.pendingFeedback ?? 0}</CardTitle>
+          </CardHeader>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardDescription>New Contact Messages</CardDescription>
+            <CardTitle className="text-2xl">{stats?.openContacts ?? 0}</CardTitle>
+          </CardHeader>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+export function AdminAnalyticsPage() {
+  const { data, isLoading } = useQuery({
+    queryKey: ['admin-analytics'],
+    queryFn: () => apiRequest('/admin/analytics'),
+  });
+  const events = data?.data?.toolEvents || [];
+
+  return (
+    <div className="space-y-4">
+      <h1 className="text-2xl font-bold tracking-tight">Real Usage Analytics</h1>
+      {isLoading ? (
+        <p className="text-sm text-muted-foreground">Loading analytics...</p>
+      ) : events.length > 0 ? (
+        <Card>
+          <CardContent className="pt-4 divide-y text-sm">
+            {events.map((ev, i) => (
+              <div key={`${ev.toolId}-${ev.status}-${i}`} className="flex justify-between py-2.5">
+                <span className="font-medium">
+                  {ev.toolId} <Badge variant="muted">{ev.status}</Badge>
+                </span>
+                <span className="text-muted-foreground">
+                  {ev.count} run(s) • avg {ev.avgDurationMs} ms
+                </span>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      ) : (
+        <Card>
+          <CardContent className="py-10 text-center text-sm text-muted-foreground">
+            No real tool usage events recorded yet.
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+}
+
+export function AdminUsersPage() {
+  const queryClient = useQueryClient();
+  const { user: currentUser } = useAuthStore();
+  const { data } = useQuery({
+    queryKey: ['admin-users'],
+    queryFn: () => apiRequest('/admin/users'),
+  });
+  const users = data?.data?.users || [];
+
+  const handleStatusChange = async (id, accountStatus) => {
+    try {
+      await apiRequest(`/admin/users/${id}/status`, {
+        method: 'PATCH',
+        body: { accountStatus },
+      });
+      queryClient.invalidateQueries({ queryKey: ['admin-users'] });
+      toast.success('User status updated.');
+    } catch (err) {
+      toast.error(err.message);
+    }
+  };
+
+  const handleRoleChange = async (id, role) => {
+    try {
+      await apiRequest(`/admin/users/${id}/role`, {
+        method: 'PATCH',
+        body: { role },
+      });
+      queryClient.invalidateQueries({ queryKey: ['admin-users'] });
+      toast.success('User role updated.');
+    } catch (err) {
+      toast.error(err.message);
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <h1 className="text-2xl font-bold tracking-tight">Users</h1>
+      <Card>
+        <CardContent className="pt-4 divide-y text-sm">
+          {users.map((u) => (
+            <div key={u.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-3">
+              <div>
+                <p className="font-medium">{u.name}</p>
+                <p className="text-xs text-muted-foreground">
+                  {u.email} • <Badge variant="muted">{u.role}</Badge>{' '}
+                  <Badge variant="outline">{u.accountStatus}</Badge>
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <select
+                  aria-label={`Status for ${u.email}`}
+                  value={u.accountStatus}
+                  onChange={(e) => handleStatusChange(u.id, e.target.value)}
+                  className="h-8 rounded border border-input bg-background px-2 text-xs"
+                >
+                  <option value="ACTIVE">ACTIVE</option>
+                  <option value="SUSPENDED">SUSPENDED</option>
+                </select>
+                {currentUser?.role === 'SUPER_ADMIN' && (
+                  <select
+                    aria-label={`Role for ${u.email}`}
+                    value={u.role}
+                    onChange={(e) => handleRoleChange(u.id, e.target.value)}
+                    className="h-8 rounded border border-input bg-background px-2 text-xs"
+                  >
+                    <option value="USER">USER</option>
+                    <option value="ADMIN">ADMIN</option>
+                    <option value="SUPER_ADMIN">SUPER_ADMIN</option>
+                  </select>
+                )}
+              </div>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+export function AdminToolsPage() {
+  const { data } = useQuery({
+    queryKey: ['admin-tools'],
+    queryFn: () => apiRequest('/admin/tools'),
+  });
+  const tools = data?.data?.tools || [];
+
+  return (
+    <div className="space-y-4">
+      <h1 className="text-2xl font-bold tracking-tight">Tool Registry ({tools.length})</h1>
+      <Card>
+        <CardContent className="pt-4 divide-y text-sm">
+          {tools.map((t) => (
+            <div key={t.id} className="flex items-center justify-between py-2.5">
+              <div>
+                <p className="font-medium">{t.name}</p>
+                <p className="text-xs text-muted-foreground">
+                  /{t.category}/{t.slug} • {t.processingMode}
+                </p>
+              </div>
+              <Badge>{t.status}</Badge>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+export function AdminBlogPage() {
+  const queryClient = useQueryClient();
+  const [title, setTitle] = useState('');
+  const [slug, setSlug] = useState('');
+  const [excerpt, setExcerpt] = useState('');
+  const [content, setContent] = useState('');
+  const [status, setStatus] = useState('PUBLISHED');
+
+  const { data } = useQuery({
+    queryKey: ['admin-blog'],
+    queryFn: () => apiRequest('/admin/blog'),
+  });
+  const posts = data?.data?.posts || [];
+
+  const handleCreate = async (e) => {
+    e.preventDefault();
+    try {
+      await apiRequest('/admin/blog', {
+        method: 'POST',
+        body: { title, slug, excerpt, content, status },
+      });
+      setTitle('');
+      setSlug('');
+      setExcerpt('');
+      setContent('');
+      queryClient.invalidateQueries({ queryKey: ['admin-blog'] });
+      toast.success('Blog post created.');
+    } catch (err) {
+      toast.error(err.message);
+    }
+  };
+
+  const handleDelete = async (id) => {
+    await apiRequest(`/admin/blog/${id}`, { method: 'DELETE' });
+    queryClient.invalidateQueries({ queryKey: ['admin-blog'] });
+    toast.success('Post deleted.');
+  };
+
+  return (
+    <div className="space-y-6">
+      <h1 className="text-2xl font-bold tracking-tight">Blog Management</h1>
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">Create Blog Post</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleCreate} className="space-y-3">
+            <Input
+              placeholder="Post title"
+              required
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+            />
+            <Input
+              placeholder="url-slug (lowercase-with-hyphens)"
+              required
+              value={slug}
+              onChange={(e) => setSlug(e.target.value)}
+            />
+            <Input
+              placeholder="Short excerpt (min 10 chars)"
+              required
+              value={excerpt}
+              onChange={(e) => setExcerpt(e.target.value)}
+            />
+            <textarea
+              rows={5}
+              required
+              placeholder="Article content..."
+              value={content}
+              onChange={(e) => setContent(e.target.value)}
+              className="w-full rounded-md border border-input bg-background p-3 text-sm"
+            />
+            <div className="flex items-center gap-3">
+              <select
+                value={status}
+                onChange={(e) => setStatus(e.target.value)}
+                className="h-10 rounded-md border border-input bg-background px-3 text-sm"
+              >
+                <option value="DRAFT">DRAFT</option>
+                <option value="PUBLISHED">PUBLISHED</option>
+              </select>
+              <Button type="submit">Save Post</Button>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">Existing Posts ({posts.length})</CardTitle>
+        </CardHeader>
+        <CardContent className="divide-y text-sm">
+          {posts.map((p) => (
+            <div key={p._id} className="flex items-center justify-between py-2.5">
+              <div>
+                <p className="font-medium">{p.title}</p>
+                <p className="text-xs text-muted-foreground">
+                  /blog/{p.slug} • {p.status}
+                </p>
+              </div>
+              <Button size="sm" variant="destructive" onClick={() => handleDelete(p._id)}>
+                Delete
+              </Button>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+export function AdminFeedbackPage() {
+  const queryClient = useQueryClient();
+  const { data: fbData } = useQuery({
+    queryKey: ['admin-feedback'],
+    queryFn: () => apiRequest('/admin/feedback'),
+  });
+  const { data: contactData } = useQuery({
+    queryKey: ['admin-contact'],
+    queryFn: () => apiRequest('/admin/contact'),
+  });
+
+  const feedback = fbData?.data?.feedback || [];
+  const messages = contactData?.data?.messages || [];
+
+  const updateFb = async (id, status) => {
+    await apiRequest(`/admin/feedback/${id}`, { method: 'PATCH', body: { status } });
+    queryClient.invalidateQueries({ queryKey: ['admin-feedback'] });
+  };
+
+  const updateContact = async (id, status) => {
+    await apiRequest(`/admin/contact/${id}`, { method: 'PATCH', body: { status } });
+    queryClient.invalidateQueries({ queryKey: ['admin-contact'] });
+  };
+
+  return (
+    <div className="space-y-6">
+      <h1 className="text-2xl font-bold tracking-tight">Feedback &amp; Contact Messages</h1>
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">Contact Messages ({messages.length})</CardTitle>
+        </CardHeader>
+        <CardContent className="divide-y text-sm">
+          {messages.map((m) => (
+            <div key={m._id} className="py-3 flex justify-between gap-4">
+              <div>
+                <p className="font-medium">{m.subject}</p>
+                <p className="text-xs text-muted-foreground">
+                  {m.name} ({m.email})
+                </p>
+                <p className="mt-1">{m.message}</p>
+              </div>
+              <select
+                value={m.status}
+                onChange={(e) => updateContact(m._id, e.target.value)}
+                className="h-8 rounded border border-input bg-background px-2 text-xs"
+              >
+                <option value="NEW">NEW</option>
+                <option value="IN_PROGRESS">IN_PROGRESS</option>
+                <option value="RESOLVED">RESOLVED</option>
+              </select>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">Feedback ({feedback.length})</CardTitle>
+        </CardHeader>
+        <CardContent className="divide-y text-sm">
+          {feedback.map((f) => (
+            <div key={f._id} className="py-3 flex justify-between gap-4">
+              <div>
+                <p>{f.message}</p>
+                <p className="text-xs text-muted-foreground">{f.toolId || 'General'}</p>
+              </div>
+              <select
+                value={f.status}
+                onChange={(e) => updateFb(f._id, e.target.value)}
+                className="h-8 rounded border border-input bg-background px-2 text-xs"
+              >
+                <option value="PENDING">PENDING</option>
+                <option value="REVIEWED">REVIEWED</option>
+                <option value="RESOLVED">RESOLVED</option>
+              </select>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+export function AdminSettingsPage() {
+  const { data } = useQuery({
+    queryKey: ['admin-settings'],
+    queryFn: () => apiRequest('/admin/settings'),
+  });
+  const [maintenanceMode, setMaintenanceMode] = useState(false);
+  const [banner, setBanner] = useState('');
+
+  const current = data?.data?.settings;
+
+  useEffect(() => {
+    if (current) {
+      setMaintenanceMode(Boolean(current.maintenanceMode));
+      setBanner(current.announcementBanner || '');
+    }
+  }, [current]);
+
+  const handleSave = async (e) => {
+    e.preventDefault();
+    try {
+      await apiRequest('/admin/settings', {
+        method: 'PATCH',
+        body: { maintenanceMode, announcementBanner: banner },
+      });
+      toast.success('Site settings updated.');
+    } catch (err) {
+      toast.error(err.message);
+    }
+  };
+
+  return (
+    <Card className="max-w-lg">
+      <CardHeader>
+        <CardTitle className="text-lg">Site Settings</CardTitle>
+        <CardDescription>
+          Current maintenance mode: {current?.maintenanceMode ? 'Enabled' : 'Disabled'}
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <form onSubmit={handleSave} className="space-y-4">
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={maintenanceMode}
+              onChange={(e) => setMaintenanceMode(e.target.checked)}
+            />
+            Enable Maintenance Mode
+          </label>
+          <Input
+            placeholder="Optional announcement banner"
+            value={banner}
+            onChange={(e) => setBanner(e.target.value)}
+          />
+          <Button type="submit">Save Settings</Button>
+        </form>
+      </CardContent>
+    </Card>
+  );
+}
+
+export function AdminAuditLogsPage() {
+  const { data } = useQuery({
+    queryKey: ['admin-audit-logs'],
+    queryFn: () => apiRequest('/admin/audit-logs'),
+  });
+  const logs = data?.data?.logs || [];
+
+  return (
+    <div className="space-y-4">
+      <h1 className="text-2xl font-bold tracking-tight">Audit Logs</h1>
+      <Card>
+        <CardContent className="pt-4 divide-y text-sm">
+          {logs.map((log) => (
+            <div key={log._id} className="py-2.5 flex justify-between gap-2">
+              <span>
+                <strong>{log.action}</strong> ({log.resourceType}:{log.resourceId})
+              </span>
+              <span className="text-xs text-muted-foreground">
+                {new Date(log.createdAt).toLocaleString()}
+              </span>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+export function AdminSystemHealthPage() {
+  const { data } = useQuery({
+    queryKey: ['admin-system-health'],
+    queryFn: () => apiRequest('/admin/system-health'),
+  });
+  const health = data?.data;
+  const subsystems = health?.subsystems || {};
+
+  return (
+    <div className="space-y-4">
+      <h1 className="text-2xl font-bold tracking-tight">System &amp; Integration Health</h1>
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">Runtime &amp; Core Status</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-2 text-sm">
+          <p>Database: {health?.database || 'unknown'}</p>
+          <p>Razorpay Mode: {health?.razorpayMode || 'none'}</p>
+          <p>Uptime: {health?.uptimeSeconds ?? 0} seconds</p>
+          <p>Node: {health?.nodeVersion || '-'}</p>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">Subsystems</CardTitle>
+        </CardHeader>
+        <CardContent className="divide-y text-sm">
+          {Object.entries(subsystems).map(([name, status]) => (
+            <div key={name} className="flex items-center justify-between py-2">
+              <span className="font-medium capitalize">{name.replace(/([A-Z])/g, ' $1')}</span>
+              <Badge variant={status === 'healthy' ? 'default' : 'outline'}>{status}</Badge>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+export function AdminPaymentsPage() {
+  const { data: payData } = useQuery({
+    queryKey: ['admin-payments'],
+    queryFn: () => apiRequest('/admin/payments'),
+  });
+  const { data: subData } = useQuery({
+    queryKey: ['admin-subscriptions'],
+    queryFn: () => apiRequest('/admin/subscriptions'),
+  });
+  const payments = payData?.data?.payments || [];
+  const subscriptions = subData?.data?.subscriptions || [];
+
+  return (
+    <div className="space-y-6">
+      <h1 className="text-2xl font-bold tracking-tight">Payments &amp; Subscriptions</h1>
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">Active Subscriptions ({subscriptions.length})</CardTitle>
+        </CardHeader>
+        <CardContent className="divide-y text-sm">
+          {subscriptions.length === 0 ? (
+            <p className="py-4 text-muted-foreground">No subscriptions recorded yet.</p>
+          ) : (
+            subscriptions.map((s) => (
+              <div key={s._id} className="flex justify-between py-2.5">
+                <span>Plan: <strong>{s.plan}</strong></span>
+                <Badge variant="muted">{s.status}</Badge>
+              </div>
+            ))
+          )}
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">Payment Records ({payments.length})</CardTitle>
+        </CardHeader>
+        <CardContent className="divide-y text-sm">
+          {payments.length === 0 ? (
+            <p className="py-4 text-muted-foreground">No payment records yet.</p>
+          ) : (
+            payments.map((p) => (
+              <div key={p._id} className="flex justify-between py-2.5">
+                <span>{p.planId} — {p.currency} {(p.amountMinor / 100).toFixed(2)}</span>
+                <Badge variant="muted">{p.status}</Badge>
+              </div>
+            ))
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+export function AdminAdvertisementsPage() {
+  const queryClient = useQueryClient();
+  const { data } = useQuery({
+    queryKey: ['admin-ads'],
+    queryFn: () => apiRequest('/admin/advertisements'),
+  });
+  const ads = data?.data?.advertisements || [];
+
+  const handleToggle = async (ad) => {
+    await apiRequest(`/admin/advertisements/${ad._id}`, {
+      method: 'PATCH',
+      body: { isActive: !ad.isActive },
+    });
+    queryClient.invalidateQueries({ queryKey: ['admin-ads'] });
+    toast.success('Advertisement placement updated.');
+  };
+
+  return (
+    <div className="space-y-4">
+      <h1 className="text-2xl font-bold tracking-tight">Advertisement Placements</h1>
+      <Card>
+        <CardContent className="pt-4 divide-y text-sm">
+          {ads.length === 0 ? (
+            <p className="py-6 text-center text-muted-foreground">
+              No advertisement placements configured.
+            </p>
+          ) : (
+            ads.map((ad) => (
+              <div key={ad._id} className="flex items-center justify-between py-3">
+                <div>
+                  <p className="font-medium">{ad.placementKey}</p>
+                  <p className="text-xs text-muted-foreground">Slot: {ad.slotId || 'Not set'}</p>
+                </div>
+                <Button size="sm" variant="outline" onClick={() => handleToggle(ad)}>
+                  {ad.isActive ? 'Disable' : 'Enable'}
+                </Button>
+              </div>
+            ))
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

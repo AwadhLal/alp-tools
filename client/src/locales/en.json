@@ -1,0 +1,38 @@
+{
+  "brand": "ALP Tools",
+  "tagline": "One Platform. Every Digital Need.",
+  "heroDescription": "Access powerful online tools for PDFs, images, documents, calculations, development, business, and AI — all in one place.",
+  "nav": {
+    "home": "Home",
+    "tools": "All Tools",
+    "categories": "Categories",
+    "pricing": "Pricing",
+    "about": "About",
+    "contact": "Contact",
+    "login": "Login",
+    "signup": "Sign Up",
+    "dashboard": "Dashboard",
+    "logout": "Logout",
+    "searchPlaceholder": "Search tools by name or keyword..."
+  },
+  "home": {
+    "exploreTools": "Explore Tools",
+    "browseCategories": "Browse Categories",
+    "popularSearches": "Popular",
+    "popularTools": "Popular Tools",
+    "viewAll": "View all",
+    "allCategories": "All Tool Categories",
+    "recentlyUsed": "Recently Used Tools",
+    "featuredTools": "Featured Tools",
+    "whyChoose": "Why Choose ALP Tools",
+    "privacyTitle": "Privacy & Security First",
+    "howItWorks": "How It Works",
+    "latestArticles": "Latest Useful Articles",
+    "faqTitle": "Frequently Asked Questions",
+    "noActiveToolsYet": "No tools are currently active in this section."
+  },
+  "footer": {
+    "rights": "All rights reserved.",
+    "founder": "Founded by Awadh Lal"
+  }
+}
